@@ -2,7 +2,9 @@ package de.shop.listeners;
 
 import de.shop.VillagerShop;
 import de.shop.data.ShopData;
+import de.shop.gui.EditorGuiHolder;
 import de.shop.gui.EquipmentGUI;
+import de.shop.lang.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Entity;
@@ -88,8 +90,7 @@ public class EditorGUIListener implements Listener {
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
-        String title = event.getView().getTitle();
-        if (!title.startsWith("§8ShopkeeperPlus Editor")) return;
+        if (!EditorGuiHolder.is(event.getView().getTopInventory())) return;
 
         int slot = event.getSlot();
         Inventory clickedInv = event.getClickedInventory();
@@ -113,7 +114,7 @@ public class EditorGUIListener implements Listener {
             Entity entity = getEditingEntity(player);
             if (entity == null) {
                 player.closeInventory();
-                player.sendMessage("§cShopkeeper not found!");
+                Lang.send(player, "general.shopkeeper-not-found");
                 return;
             }
 
@@ -130,8 +131,8 @@ public class EditorGUIListener implements Listener {
                 markSkipNextClose(player);
                 player.closeInventory();
                 ChatInputListener.awaitNameInput(player, entity.getUniqueId());
-                player.sendMessage("§aPlease enter in chat the name of ShopKeeper Name to Change.");
-                player.sendMessage("§7Use & for colors. Type §ccancel §7to cancel.");
+                Lang.send(player, "editor.rename-prompt");
+                Lang.send(player, "editor.rename-hint", "cancel", Lang.tr(player, "editor.cancel-word"));
             }
             else if (slot == SLOT_CLOSE_TRADE) {
                 ShopData data = plugin.getShopDataManager().getByEntity(entity.getUniqueId());
@@ -139,7 +140,7 @@ public class EditorGUIListener implements Listener {
                     boolean newState = !data.isTradesOpen();
                     data.setTradesOpen(newState);
                     plugin.getShopDataManager().save(data);
-                    player.sendMessage(newState ? "§aTrades opened!" : "§cTrades closed!");
+                    Lang.send(player, newState ? "editor.trades-opened" : "editor.trades-closed");
                     saveAllTradesFromPage(topInv, entity, plugin.getPaginationManager().getPage(player), player);
                     markSkipNextClose(player);
                     plugin.getShopEditorListener().openEditorGUI(player, entity);
@@ -178,7 +179,7 @@ public class EditorGUIListener implements Listener {
                         plugin.getShopDataManager().save(sData);
                     }
                     
-                    player.sendMessage("§bProfession: " + nextProf.name());
+                    Lang.send(player, "editor.profession-changed", "value", nextProf.name());
                     saveAllTradesFromPage(topInv, entity, plugin.getPaginationManager().getPage(player), player);
                     markSkipNextClose(player);
                     plugin.getShopEditorListener().openEditorGUI(player, entity);
@@ -197,7 +198,7 @@ public class EditorGUIListener implements Listener {
                         plugin.getShopDataManager().save(sData);
                     }
                     
-                    player.sendMessage("§bProfession: " + nextProf.name());
+                    Lang.send(player, "editor.profession-changed", "value", nextProf.name());
                     saveAllTradesFromPage(topInv, entity, plugin.getPaginationManager().getPage(player), player);
                     markSkipNextClose(player);
                     plugin.getShopEditorListener().openEditorGUI(player, entity);
@@ -218,7 +219,7 @@ public class EditorGUIListener implements Listener {
                         plugin.getShopDataManager().save(sData);
                     }
                     
-                    player.sendMessage("§aVillager type: " + nextType.name());
+                    Lang.send(player, "editor.villager-type-changed", "value", nextType.name());
                     saveAllTradesFromPage(topInv, entity, plugin.getPaginationManager().getPage(player), player);
                     markSkipNextClose(player);
                     plugin.getShopEditorListener().openEditorGUI(player, entity);
@@ -230,11 +231,11 @@ public class EditorGUIListener implements Listener {
                     if (ageable.isAdult()) { 
                         ageable.setBaby(); 
                         if(sData != null) sData.setBaby(true); 
-                        player.sendMessage("§dBaby mode!"); 
+                        Lang.send(player, "editor.baby-mode"); 
                     } else { 
                         ageable.setAdult(); 
                         if(sData != null) sData.setBaby(false); 
-                        player.sendMessage("§dAdult mode!"); 
+                        Lang.send(player, "editor.adult-mode"); 
                     }
                     if (sData != null) plugin.getShopDataManager().save(sData);
                     saveAllTradesFromPage(topInv, entity, plugin.getPaginationManager().getPage(player), player);
@@ -252,7 +253,7 @@ public class EditorGUIListener implements Listener {
                 entity.remove();
                 clearEditingEntity(player);
                 player.closeInventory();
-                player.sendMessage("§cShopkeeper deleted!");
+                Lang.send(player, "editor.deleted");
             }
             else if (slot == SLOT_NEXT_PAGE) {
                 int oldPage = plugin.getPaginationManager().getPage(player);
@@ -282,8 +283,7 @@ public class EditorGUIListener implements Listener {
             return;
         }
 
-        String title = event.getView().getTitle();
-        if (!title.startsWith("§8ShopkeeperPlus Editor")) return;
+        if (!EditorGuiHolder.is(event.getView().getTopInventory())) return;
 
         Entity entity = getEditingEntity(player);
         if (entity == null) { clearEditingEntity(player); return; }
@@ -354,9 +354,8 @@ public class EditorGUIListener implements Listener {
         plugin.getShopDataManager().save(data);
 
         if (player != null && (added + updated + removed > 0)) {
-            player.sendMessage("§aPage " + (pageIndex + 1) + " saved §7(§a+"
-                    + added + " §7new, §e~" + updated + " §7updated, §c-"
-                    + removed + " §7removed)");
+            Lang.send(player, "editor.page-saved", "page", pageIndex + 1,
+                    "added", added, "updated", updated, "removed", removed);
         }
     }
 }

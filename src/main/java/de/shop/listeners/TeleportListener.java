@@ -2,6 +2,7 @@ package de.shop.listeners;
 
 import de.shop.VillagerShop;
 import de.shop.data.ShopData;
+import de.shop.lang.Lang;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -31,8 +32,8 @@ public class TeleportListener implements Listener {
 
     public void startTeleportMode(Player player, UUID shopkeeperUuid) {
         awaitingTeleport.put(player.getUniqueId(), shopkeeperUuid);
-        player.sendMessage("§eRight-click to teleport the shopkeeper to the block you look at.");
-        player.sendMessage("§cLeft-click to cancel.");
+        Lang.send(player, "teleport.start");
+        Lang.send(player, "teleport.start-cancel");
     }
 
     public void cancelTeleportMode(Player player) {
@@ -53,14 +54,14 @@ public class TeleportListener implements Listener {
             UUID shopkeeperUuid = awaitingTeleport.get(player.getUniqueId());
             Entity found = Bukkit.getEntity(shopkeeperUuid);
             if (found == null || found.isDead()) {
-                player.sendMessage("§cShopkeeper not found!");
+                Lang.send(player, "general.shopkeeper-not-found");
                 cancelTeleportMode(player);
                 return;
             }
 
             Location target = getLookedAtLocation(player, 10);
             if (target == null) {
-                player.sendMessage("§cNo target block found.");
+                Lang.send(player, "teleport.no-target");
                 return;
             }
 
@@ -72,7 +73,7 @@ public class TeleportListener implements Listener {
                 plugin.getShopDataManager().save(data);
             }
 
-            player.sendMessage("§aShopkeeper teleported!");
+            Lang.send(player, "teleport.done");
             cancelTeleportMode(player);
             return;
         }
@@ -80,7 +81,7 @@ public class TeleportListener implements Listener {
         if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
             event.setCancelled(true);
             cancelTeleportMode(player);
-            player.sendMessage("§cTeleport cancelled.");
+            Lang.send(player, "teleport.cancelled");
         }
     }
 

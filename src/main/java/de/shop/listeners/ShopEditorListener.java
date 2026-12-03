@@ -3,7 +3,9 @@ package de.shop.listeners;
 import de.shop.VillagerShop;
 import de.shop.data.ShopData;
 import de.shop.data.ShopDataManager;
+import de.shop.gui.EditorGuiHolder;
 import de.shop.gui.ShopkeeperGUI;
+import de.shop.lang.Lang;
 import de.shop.util.GuiItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -67,7 +69,7 @@ public class ShopEditorListener implements Listener {
 
         if (player.isSneaking()) {
             if (!player.hasPermission(PERM_EDITOR)) {
-                player.sendMessage("§cYou don't have permission to edit shop!");
+                Lang.send(player, "editor.no-permission");
                 return;
             }
             openEditorGUI(player, clicked);
@@ -75,7 +77,7 @@ public class ShopEditorListener implements Listener {
         }
 
         if (!data.isTradesOpen()) {
-            player.sendMessage("§cThis shop is currently closed!");
+            Lang.send(player, "shop.closed");
             return;
         }
 
@@ -89,8 +91,10 @@ public class ShopEditorListener implements Listener {
         plugin.getEditorGUIListener().setEditingEntity(player, entity);
 
         int currentPage = plugin.getPaginationManager().getPage(player);
-        Inventory gui = Bukkit.createInventory(null, 45,
-                "§8ShopkeeperPlus Editor §7(Page " + (currentPage + 1) + ")");
+        EditorGuiHolder holder = new EditorGuiHolder();
+        Inventory gui = Bukkit.createInventory(holder, 45,
+                Lang.tr(player, "gui.editor.title", "page", currentPage + 1));
+        holder.setInventory(gui);
 
         ShopData data = plugin.getShopDataManager().getByEntity(entity.getUniqueId());
         List<MerchantRecipe> recipes = data != null ? data.getRecipes() : List.of();
@@ -114,67 +118,73 @@ public class ShopEditorListener implements Listener {
             }
         }
         
-        gui.setItem(EditorGUIListener.SLOT_ARMOR, item(Material.ARMOR_STAND, "§eEdit Equipment", "§7Click to change items"));
+        gui.setItem(EditorGUIListener.SLOT_ARMOR, item(Material.ARMOR_STAND, Lang.tr(player, "gui.editor.equipment.name"), Lang.tr(player, "gui.editor.equipment.lore")));
 
         boolean isOpen = data != null && data.isTradesOpen();
         Material bannerMat = isOpen ? Material.GREEN_BANNER : Material.RED_BANNER;
-        String bannerName = isOpen ? "§aTrades: OPEN" : "§cTrades: CLOSED";
+        String bannerName = Lang.tr(player, isOpen ? "gui.editor.trades-open" : "gui.editor.trades-closed");
         
-        gui.setItem(EditorGUIListener.SLOT_CLOSE_TRADE, item(bannerMat, bannerName, "§7Click to toggle trade status"));
-        gui.setItem(EditorGUIListener.SLOT_TELEPORT, item(Material.ENDER_PEARL, "§aTeleport Shopkeeper"));
-        gui.setItem(EditorGUIListener.SLOT_DELETE, item(Material.BONE, "§cDelete Shopkeeper"));
+        gui.setItem(EditorGUIListener.SLOT_CLOSE_TRADE, item(bannerMat, bannerName, Lang.tr(player, "gui.editor.trades-toggle")));
+        gui.setItem(EditorGUIListener.SLOT_TELEPORT, item(Material.ENDER_PEARL, Lang.tr(player, "gui.editor.teleport")));
+        gui.setItem(EditorGUIListener.SLOT_DELETE, item(Material.BONE, Lang.tr(player, "gui.editor.delete")));
 
         String currentName = (data != null && data.getCustomName() != null) ? data.getCustomName() : ShopDataManager.DEFAULT_NAME;
-        gui.setItem(EditorGUIListener.SLOT_NAME_TAG, item(Material.NAME_TAG, "§bChange Shop Name", "§7Current: " + currentName, "§eClick to rename"));
+        gui.setItem(EditorGUIListener.SLOT_NAME_TAG, item(Material.NAME_TAG, Lang.tr(player, "gui.editor.rename.name"),
+                Lang.tr(player, "gui.editor.rename.current", "name", currentName),
+                Lang.tr(player, "gui.editor.rename.click")));
 
         // ✅ نمایش دکمه رنگ بج فقط برای Villager
         if (entity instanceof Villager) {
             int badgeLevel = (data != null) ? data.getVillagerLevel() : 1;
-            gui.setItem(EditorGUIListener.SLOT_BADGE, getBadgeColorItem(badgeLevel));
+            gui.setItem(EditorGUIListener.SLOT_BADGE, getBadgeColorItem(player, badgeLevel));
             
             Villager v = (Villager) entity;
-            gui.setItem(EditorGUIListener.SLOT_PROFESSION, getProfessionItem(v.getProfession()));
-            gui.setItem(EditorGUIListener.SLOT_TYPE, getTypeItem(v.getVillagerType()));
+            gui.setItem(EditorGUIListener.SLOT_PROFESSION, getProfessionItem(player, v.getProfession()));
+            gui.setItem(EditorGUIListener.SLOT_TYPE, getTypeItem(player, v.getVillagerType()));
         } 
         else if (entity instanceof ZombieVillager) {
             ZombieVillager zv = (ZombieVillager) entity;
-            gui.setItem(EditorGUIListener.SLOT_PROFESSION, getProfessionItem(zv.getVillagerProfession()));
+            gui.setItem(EditorGUIListener.SLOT_PROFESSION, getProfessionItem(player, zv.getVillagerProfession()));
         }
 
         // ✅ نمایش دکمه بچه فقط برای موجوداتی که Ageable هستند (مثل Creeper, Cow, Pig و...)
         if (entity instanceof Ageable) {
             Ageable ageable = (Ageable) entity;
-            gui.setItem(EditorGUIListener.SLOT_BABY, item(Material.EGG, "§dToggle Baby/Adult", "§7Current: " + (ageable.isAdult() ? "Adult" : "Baby")));
+            gui.setItem(EditorGUIListener.SLOT_BABY, item(Material.EGG, Lang.tr(player, "gui.editor.baby.name"),
+                Lang.tr(player, "gui.editor.baby.current", "state",
+                        Lang.tr(player, ageable.isAdult() ? "gui.editor.baby.adult" : "gui.editor.baby.baby"))));
         }
 
-        if (currentPage < EditorGUIListener.MAX_PAGES - 1) gui.setItem(EditorGUIListener.SLOT_NEXT_PAGE, item(Material.ARROW, "§6Next Page"));
-        if (currentPage > 0) gui.setItem(EditorGUIListener.SLOT_PREV_PAGE, item(Material.SPECTRAL_ARROW, "§6Previous Page"));
+        if (currentPage < EditorGUIListener.MAX_PAGES - 1) gui.setItem(EditorGUIListener.SLOT_NEXT_PAGE, item(Material.ARROW, Lang.tr(player, "gui.editor.next-page")));
+        if (currentPage > 0) gui.setItem(EditorGUIListener.SLOT_PREV_PAGE, item(Material.SPECTRAL_ARROW, Lang.tr(player, "gui.editor.prev-page")));
 
         player.openInventory(gui);
     }
 
-    private ItemStack getBadgeColorItem(int level) {
+    private ItemStack getBadgeColorItem(Player player, int level) {
         Material mat;
-        String name;
+        int shown;
         switch (level) {
-            case 2: mat = Material.IRON_INGOT; name = "§fApprentice (Skin)"; break;
-            case 3: mat = Material.GOLD_INGOT; name = "§eJourneyman (Yellow)"; break;
-            case 4: mat = Material.EMERALD; name = "§aExpert (Green)"; break;
-            case 5: mat = Material.DIAMOND; name = "§bMaster (Blue)"; break;
-            default: mat = Material.COBBLESTONE; name = "§7Novice (Gray)"; break;
+            case 2: mat = Material.IRON_INGOT; shown = 2; break;
+            case 3: mat = Material.GOLD_INGOT; shown = 3; break;
+            case 4: mat = Material.EMERALD; shown = 4; break;
+            case 5: mat = Material.DIAMOND; shown = 5; break;
+            default: mat = Material.COBBLESTONE; shown = 1; break;
         }
+        String name = Lang.tr(player, "gui.editor.badge.level-" + shown);
 
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName("§eChoose villager badge color");
-            meta.setLore(Collections.singletonList("§7Current: " + name + " §7(Level " + level + ")"));
+            meta.setDisplayName(Lang.tr(player, "gui.editor.badge.name"));
+            meta.setLore(Collections.singletonList(
+                    Lang.tr(player, "gui.editor.badge.current", "badge", name, "level", level)));
             item.setItemMeta(meta);
         }
         return GuiItemUtil.mark(item);
     }
 
-    private ItemStack getProfessionItem(Villager.Profession prof) {
+    private ItemStack getProfessionItem(Player player, Villager.Profession prof) {
         Material mat = Material.BARRIER;
         Color color = null;
         switch (prof) {
@@ -202,14 +212,14 @@ public class ShopEditorListener implements Listener {
         }
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName("§bChange Profession");
-            meta.setLore(Collections.singletonList("§7Current: " + prof.name()));
+            meta.setDisplayName(Lang.tr(player, "gui.editor.profession.name"));
+            meta.setLore(Collections.singletonList(Lang.tr(player, "gui.editor.profession.current", "value", prof.name())));
             item.setItemMeta(meta);
         }
         return GuiItemUtil.mark(item);
     }
 
-    private ItemStack getTypeItem(Villager.Type type) {
+    private ItemStack getTypeItem(Player player, Villager.Type type) {
         Color color;
         switch (type) {
             case PLAINS: color = Color.fromRGB(0xA06540); break;
@@ -226,8 +236,8 @@ public class ShopEditorListener implements Listener {
         LeatherArmorMeta meta = (LeatherArmorMeta) item.getItemMeta();
         if (meta != null) {
             meta.setColor(color);
-            meta.setDisplayName("§aChange Villager Type");
-            meta.setLore(Collections.singletonList("§7Current: " + type.name()));
+            meta.setDisplayName(Lang.tr(player, "gui.editor.type.name"));
+            meta.setLore(Collections.singletonList(Lang.tr(player, "gui.editor.type.current", "value", type.name())));
             item.setItemMeta(meta);
         }
         return GuiItemUtil.mark(item);

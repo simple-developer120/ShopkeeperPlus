@@ -1,6 +1,8 @@
 package de.shop.listeners;
 
 import de.shop.VillagerShop;
+import de.shop.gui.EditorGuiHolder;
+import de.shop.gui.EquipmentGuiHolder;
 import de.shop.util.GuiItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Item;
@@ -25,9 +27,6 @@ import org.bukkit.inventory.PlayerInventory;
  */
 public class GuiItemGuardListener implements Listener {
 
-    private static final String EDITOR_TITLE = "§8ShopkeeperPlus Editor";
-    private static final String EQUIPMENT_TITLE = "§8Edit Equipment";
-
     private final VillagerShop plugin;
 
     public GuiItemGuardListener(VillagerShop plugin) {
@@ -44,14 +43,14 @@ public class GuiItemGuardListener implements Listener {
         });
     }
 
-    private static boolean isEditor(String title) { return title != null && title.startsWith(EDITOR_TITLE); }
-    private static boolean isEquipment(String title) { return EQUIPMENT_TITLE.equals(title); }
+    private static boolean isEditor(Inventory inv) { return EditorGuiHolder.is(inv); }
+    private static boolean isEquipment(Inventory inv) { return EquipmentGuiHolder.is(inv); }
 
     /** Button / decoration slots of the editor and equipment GUIs (not the editable item slots). */
-    private static boolean isProtectedRawSlot(String title, int topSize, int raw) {
-        if (raw < 0 || raw >= topSize) return false;
-        if (isEditor(title)) return raw > EditorGUIListener.EDITABLE_MAX_SLOT;
-        if (isEquipment(title)) return raw >= 6;
+    private static boolean isProtectedRawSlot(Inventory top, int raw) {
+        if (raw < 0 || raw >= top.getSize()) return false;
+        if (isEditor(top)) return raw > EditorGUIListener.EDITABLE_MAX_SLOT;
+        if (isEquipment(top)) return raw >= 6;
         return false;
     }
 
@@ -70,13 +69,12 @@ public class GuiItemGuardListener implements Listener {
         }
 
         Inventory top = event.getView().getTopInventory();
-        String title = event.getView().getTitle();
-        if (!isEditor(title) && !isEquipment(title)) return;
+        if (!isEditor(top) && !isEquipment(top)) return;
 
         ClickType click = event.getClick();
         InventoryAction action = event.getAction();
         boolean protectedSlot = top.equals(clicked)
-                && isProtectedRawSlot(title, top.getSize(), event.getRawSlot());
+                && isProtectedRawSlot(top, event.getRawSlot());
         boolean clone = click == ClickType.CREATIVE || action == InventoryAction.CLONE_STACK;
 
         if (click == ClickType.DOUBLE_CLICK || action == InventoryAction.COLLECT_TO_CURSOR
@@ -90,11 +88,10 @@ public class GuiItemGuardListener implements Listener {
     public void onDrag(InventoryDragEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         Inventory top = event.getView().getTopInventory();
-        String title = event.getView().getTitle();
-        if (!isEditor(title) && !isEquipment(title)) return;
+        if (!isEditor(top) && !isEquipment(top)) return;
 
         for (int raw : event.getRawSlots()) {
-            if (isProtectedRawSlot(title, top.getSize(), raw)) {
+            if (isProtectedRawSlot(top, raw)) {
                 event.setCancelled(true);
                 GuiItemUtil.resync(plugin, player, false);
                 return;

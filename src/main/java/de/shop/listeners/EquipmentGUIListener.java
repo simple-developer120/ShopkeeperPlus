@@ -3,6 +3,7 @@ package de.shop.listeners;
 import de.shop.VillagerShop;
 import de.shop.data.ShopData;
 import de.shop.gui.EquipmentGUI;
+import de.shop.gui.EquipmentGuiHolder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -32,7 +33,7 @@ public class EquipmentGUIListener implements Listener {
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (!event.getView().getTitle().equals("§8Edit Equipment")) return;
+        if (!EquipmentGuiHolder.is(event.getView().getTopInventory())) return;
 
         Inventory top = event.getView().getTopInventory();
         Inventory clicked = event.getClickedInventory();
@@ -56,7 +57,7 @@ public class EquipmentGUIListener implements Listener {
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
         if (!(event.getPlayer() instanceof Player player)) return;
-        if (!event.getView().getTitle().equals("§8Edit Equipment")) return;
+        if (!EquipmentGuiHolder.is(event.getView().getTopInventory())) return;
 
         UUID uuid = editingEntity.remove(player.getUniqueId());
         if (uuid == null) return;

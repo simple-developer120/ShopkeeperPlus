@@ -3,6 +3,7 @@ package de.shop.listeners;
 import de.shop.VillagerShop;
 import de.shop.data.ShopData;
 import de.shop.data.ShopDataManager;
+import de.shop.lang.Lang;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -47,8 +48,9 @@ public class ChatInputListener implements Listener {
 
         String input = PlainTextComponentSerializer.plainText().serialize(event.message());
 
-        if (input.equalsIgnoreCase("cancel")) {
-            player.sendMessage("§cName change cancelled.");
+        // "cancel" always works, plus the localized cancel word of the player's language.
+        if (input.equalsIgnoreCase("cancel") || input.equalsIgnoreCase(Lang.tr(player, "editor.cancel-word"))) {
+            Lang.send(player, "editor.name-cancelled");
             return;
         }
 
@@ -57,13 +59,13 @@ public class ChatInputListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             Entity entity = Bukkit.getEntity(entityUuid);
             if (entity == null || entity.isDead()) {
-                player.sendMessage("§cShopkeeper not found!");
+                Lang.send(player, "general.shopkeeper-not-found");
                 return;
             }
 
             ShopData data = plugin.getShopDataManager().getByEntity(entity.getUniqueId());
             if (data == null) {
-                player.sendMessage("§cShopData not found!");
+                Lang.send(player, "general.shopdata-not-found");
                 return;
             }
 
@@ -80,10 +82,10 @@ public class ChatInputListener implements Listener {
             plugin.getShopDataManager().save(data);
 
             if (renamed) {
-                player.sendMessage("§aShopkeeper renamed to: " + colored);
-                player.sendMessage("§7File: §f" + data.getFileName() + ".yml");
+                Lang.send(player, "command.renamed", "name", colored);
+                Lang.send(player, "command.renamed-file", "file", data.getFileName());
             } else {
-                player.sendMessage("§eName applied but file rename failed (conflict).");
+                Lang.send(player, "editor.name-file-failed");
             }
         });
     }
