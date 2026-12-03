@@ -7,9 +7,9 @@ description: Custom Shopkeeper Plugin with DataComponent validation
 commands:
   shopkeep:
     description: Creates a custom shopkeeper
-    usage: /shopkeep [type <entity>|delete <name>]
-    permission: shopkeeperplus.admin
-    permission-message: You don't have permission!
+    usage: /shopkeep [type <entity>|delete <name>|lang <Auto|Language>]
+    # Permissions are checked inside the command: everything needs
+    # shopkeeperplus.admin except "/shopkeep lang" (shopkeeperplus.lang).
     aliases: [sok, shopk]
 permissions:
   shopkeeperplus.admin:
@@ -18,3 +18,6 @@ permissions:
   shopkeeperplus.editor:
     description: Access to edit shopkeepers (Shift+Right-click)
     default: op
+  shopkeeperplus.lang:
+    description: Allows players to change their own language with /shopkeep lang
+    default: true
