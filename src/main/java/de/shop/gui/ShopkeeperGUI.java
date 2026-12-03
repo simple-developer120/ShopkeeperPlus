@@ -1,6 +1,7 @@
 package de.shop.gui;
 
 import de.shop.data.ShopData;
+import de.shop.lang.Lang;
 import de.shop.util.GuiItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -50,11 +51,11 @@ public class ShopkeeperGUI {
 
         String displayName = data.getCustomName() != null && !data.getCustomName().isEmpty() 
                 ? data.getCustomName() 
-                : "§6Shopkeeper";
+                : Lang.tr(player, "gui.shop.default-name");
 
         ShopGuiHolder holder = new ShopGuiHolder();
         Inventory gui = Bukkit.createInventory(holder, SIZE,
-                displayName + " §7(Page " + (page + 1) + "/" + totalPages + ")");
+                Lang.tr(player, "gui.shop.title", "name", displayName, "page", page + 1, "pages", totalPages));
         holder.setInventory(gui);
 
         ItemStack pane = staticItem(Material.GRAY_STAINED_GLASS_PANE, "§7");
@@ -63,11 +64,11 @@ public class ShopkeeperGUI {
         gui.setItem(SLOT_COST1, null);
         gui.setItem(SLOT_COST2, null);
         gui.setItem(SLOT_ARROW, staticItem(Material.ARROW, "§7→"));
-        gui.setItem(SLOT_RESULT, staticItem(Material.BARRIER, "§7Select a trade first"));
+        gui.setItem(SLOT_RESULT, staticItem(Material.BARRIER, Lang.tr(player, "gui.shop.select-first")));
 
-        if (page > 0) gui.setItem(SLOT_PREV, staticItem(Material.SPECTRAL_ARROW, "§6« Previous"));
-        gui.setItem(SLOT_CLOSE, staticItem(Material.BARRIER, "§cClose"));
-        if (page < totalPages - 1) gui.setItem(SLOT_NEXT, staticItem(Material.ARROW, "§6Next »"));
+        if (page > 0) gui.setItem(SLOT_PREV, staticItem(Material.SPECTRAL_ARROW, Lang.tr(player, "gui.shop.previous")));
+        gui.setItem(SLOT_CLOSE, staticItem(Material.BARRIER, Lang.tr(player, "gui.close")));
+        if (page < totalPages - 1) gui.setItem(SLOT_NEXT, staticItem(Material.ARROW, Lang.tr(player, "gui.shop.next")));
 
         int start = page * TRADES_PER_PAGE;
         for (int i = 0; i < TRADES_PER_PAGE; i++) {
@@ -111,7 +112,7 @@ public class ShopkeeperGUI {
                             break;
                         }
                     }
-                    top.setItem(SLOT_RESULT, resultDisplay(recipe, allAvailable));
+                    top.setItem(SLOT_RESULT, resultDisplay(player, recipe, allAvailable));
                 }
             }
         }
@@ -197,8 +198,8 @@ public class ShopkeeperGUI {
                 if (meta != null) {
                     meta.setDisplayName("§c" + pretty(ing));
                     List<String> lore = new ArrayList<>();
-                    lore.add("§7Required: §f" + ing.getAmount());
-                    lore.add("§cYou don't have enough!");
+                    lore.add(Lang.tr(player, "gui.shop.required", "amount", ing.getAmount()));
+                    lore.add(Lang.tr(player, "gui.shop.missing"));
                     meta.setLore(lore);
                     display.setItemMeta(meta);
                 }
@@ -206,7 +207,7 @@ public class ShopkeeperGUI {
             }
         }
 
-        gui.setItem(SLOT_RESULT, resultDisplay(recipe, allAvailable));
+        gui.setItem(SLOT_RESULT, resultDisplay(player, recipe, allAvailable));
 
         player.updateInventory();
     }
@@ -261,10 +262,10 @@ public class ShopkeeperGUI {
                 gui.setItem(slots[i], ing.clone());
             }
 
-            gui.setItem(SLOT_RESULT, resultDisplay(recipe, true));
+            gui.setItem(SLOT_RESULT, resultDisplay(player, recipe, true));
         } else {
             selectedTrade.put(player.getUniqueId(), -1);
-            gui.setItem(SLOT_RESULT, staticItem(Material.BARRIER, "§7No more items to trade", "§cNot enough in inventory"));
+            gui.setItem(SLOT_RESULT, staticItem(Material.BARRIER, Lang.tr(player, "gui.shop.no-more"), Lang.tr(player, "gui.shop.no-more-lore")));
         }
 
         player.updateInventory();
@@ -330,30 +331,32 @@ public class ShopkeeperGUI {
         List<String> lore = new ArrayList<>();
         if (meta.hasLore()) lore.addAll(meta.getLore());
         lore.add("§7§m--------------------");
-        lore.add("§eCost:");
+        lore.add(Lang.tr(player, "gui.shop.cost-header"));
 
         for (ItemStack ing : recipe.getIngredients()) {
             int have = countSimilar(player, ing);
             boolean ok = have >= ing.getAmount();
             if (!ok) canBuy = false;
-            lore.add((ok ? "§a✔ " : "§c✘ ") + "§f" + ing.getAmount() + "x §e" + pretty(ing) + " §7(" + have + ")");
+            lore.add((ok ? "§a✔ " : "§c✘ ")
+                    + Lang.tr(player, "gui.shop.cost-line", "amount", ing.getAmount(), "item", pretty(ing), "have", have));
         }
 
         lore.add("§7§m--------------------");
-        lore.add(canBuy ? "§aClick to select!" : "§cNot enough items!");
+        lore.add(canBuy ? Lang.tr(player, "gui.shop.click-select") : Lang.tr(player, "gui.shop.not-enough"));
         meta.setLore(lore);
         display.setItemMeta(meta);
         return GuiItemUtil.mark(display);
     }
 
-    private static ItemStack resultDisplay(MerchantRecipe recipe, boolean canBuy) {
+    private static ItemStack resultDisplay(Player player, MerchantRecipe recipe, boolean canBuy) {
         ItemStack display = recipe.getResult().clone();
         ItemMeta meta = display.getItemMeta();
         if (meta != null) {
             List<String> lore = new ArrayList<>();
             if (meta.hasLore()) lore.addAll(meta.getLore());
             lore.add("");
-            lore.add(canBuy ? "§a✔ Click to buy!" : "§c✘ Not enough items!");
+            lore.add(canBuy ? "§a✔ " + Lang.tr(player, "gui.shop.click-buy")
+                            : "§c✘ " + Lang.tr(player, "gui.shop.not-enough"));
             meta.setLore(lore);
             display.setItemMeta(meta);
         }

@@ -1,5 +1,6 @@
 package de.shop.gui;
 
+import de.shop.lang.Lang;
 import de.shop.util.GuiItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -22,13 +23,15 @@ public class EquipmentGUI {
     public static final int SLOT_CLOSE = 8;
 
     public static void open(Player player, Entity entity) {
-        Inventory gui = Bukkit.createInventory(null, SIZE, "§8Edit Equipment");
+        EquipmentGuiHolder holder = new EquipmentGuiHolder();
+        Inventory gui = Bukkit.createInventory(holder, SIZE, Lang.tr(player, "gui.equipment.title"));
+        holder.setInventory(gui);
 
         for (int i = 0; i < 6; i++) gui.setItem(i, null);
 
         gui.setItem(6, staticItem(Material.GRAY_STAINED_GLASS_PANE, "§7"));
         gui.setItem(7, staticItem(Material.GRAY_STAINED_GLASS_PANE, "§7"));
-        gui.setItem(SLOT_CLOSE, staticItem(Material.BARRIER, "§cClose"));
+        gui.setItem(SLOT_CLOSE, staticItem(Material.BARRIER, Lang.tr(player, "gui.close")));
 
         if (entity instanceof org.bukkit.entity.LivingEntity living) {
             org.bukkit.inventory.EntityEquipment eq = living.getEquipment();
