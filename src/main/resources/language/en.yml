@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: English (en)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "English"
+  english-name: "English"
+
+general:
+  shopkeeper-not-found: "&cShopkeeper not found!"
+  shopdata-not-found: "&cShopData not found!"
+  no-permission: "&cYou don't have permission!"
+  players-only: "&cOnly players can use this!"
+
+command:
+  reloaded: "&aShopKeeperPlus reloaded successfully!"
+  invalid-entity: "&cInvalid entity: {entity}"
+  unsupported-entity: "&c{type} does not support custom trades!"
+  not-found: "&cShopkeeper '{name}' not found!"
+  no-location: "&cNo location found for this shopkeeper!"
+  teleported: "&aTeleported to shopkeeper '{name}'."
+  invalid-type: "&cInvalid entity type!"
+  cannot-be-shopkeeper: "&cThis entity cannot be a shopkeeper!"
+  type-changed: "&aChanged type to {type} and respawned!"
+  moved: "&aShopkeeper '{name}' moved to your location!"
+  renamed: "&aShopkeeper renamed to: {name}"
+  renamed-file: "&7File: &f{file}.yml"
+  rename-file-failed: "&eFile rename failed - name applied but yml kept."
+  deleted: "&aShopkeeper '{name}' deleted!"
+  created: "&aShopkeeper created!"
+  saved-as: "&7Saved as: shopdata/{file}.yml"
+
+help:
+  spawn: "Spawn a Villager shopkeeper"
+  type: "Spawn a custom entity shopkeeper"
+  delete: "Delete a shopkeeper"
+  movehere: "Move a shopkeeper to you"
+  tp: "Teleport to a shopkeeper"
+  rename: "Rename a shopkeeper"
+  changetype: "Change entity type of a shopkeeper"
+  lang: "Change the plugin language"
+  reload: "Reload the plugin"
+
+language:
+  usage: "&eUsage: &f/shopkeep lang <Auto|Language>"
+  current: "&7Current language: &f{language} &7({code}, {mode})"
+  mode-auto: "Auto"
+  mode-manual: "Manual"
+  available: "&7Available: &f{list}"
+  set: "&aLanguage changed to &f{language} &7({code})"
+  auto: "&aLanguage set to &fAuto &7(detected: {language})"
+  unknown: "&cUnknown language: &f{input}"
+
+editor:
+  no-permission: "&cYou don't have permission to edit shop!"
+  rename-prompt: "&aEnter the new shopkeeper name in chat."
+  rename-hint: "&7Use & for colors. Type &c{cancel} &7to cancel."
+  cancel-word: "cancel"
+  trades-opened: "&aTrades opened!"
+  trades-closed: "&cTrades closed!"
+  profession-changed: "&bProfession: {value}"
+  villager-type-changed: "&aVillager type: {value}"
+  baby-mode: "&dBaby mode!"
+  adult-mode: "&dAdult mode!"
+  deleted: "&cShopkeeper deleted!"
+  page-saved: "&aPage {page} saved &7(&a+{added} &7new, &e~{updated} &7updated, &c-{removed} &7removed)"
+  name-cancelled: "&cName change cancelled."
+  name-file-failed: "&eName applied but file rename failed (conflict)."
+
+shop:
+  closed: "&cThis shop is currently closed!"
+
+teleport:
+  start: "&eRight-click to teleport the shopkeeper to the block you look at."
+  start-cancel: "&cLeft-click to cancel."
+  no-target: "&cNo target block found."
+  done: "&aShopkeeper teleported!"
+  cancelled: "&cTeleport cancelled."
+
+gui:
+  close: "&cClose"
+  equipment:
+    title: "&8Edit Equipment"
+  editor:
+    title: "&8ShopkeeperPlus Editor &7(Page {page})"
+    equipment:
+      name: "&eEdit Equipment"
+      lore: "&7Click to change items"
+    trades-open: "&aTrades: OPEN"
+    trades-closed: "&cTrades: CLOSED"
+    trades-toggle: "&7Click to toggle trade status"
+    teleport: "&aTeleport Shopkeeper"
+    delete: "&cDelete Shopkeeper"
+    rename:
+      name: "&bChange Shop Name"
+      current: "&7Current: {name}"
+      click: "&eClick to rename"
+    baby:
+      name: "&dToggle Baby/Adult"
+      current: "&7Current: {state}"
+      adult: "Adult"
+      baby: "Baby"
+    next-page: "&6Next Page"
+    prev-page: "&6Previous Page"
+    badge:
+      name: "&eChoose villager badge color"
+      current: "&7Current: {badge} &7(Level {level})"
+      level-1: "&7Novice (Gray)"
+      level-2: "&fApprentice (Skin)"
+      level-3: "&eJourneyman (Yellow)"
+      level-4: "&aExpert (Green)"
+      level-5: "&bMaster (Blue)"
+    profession:
+      name: "&bChange Profession"
+      current: "&7Current: {value}"
+    type:
+      name: "&aChange Villager Type"
+      current: "&7Current: {value}"
+  shop:
+    default-name: "&6Shopkeeper"
+    title: "{name} &7(Page {page}/{pages})"
+    select-first: "&7Select a trade first"
+    previous: "&6« Previous"
+    next: "&6Next »"
+    required: "&7Required: &f{amount}"
+    missing: "&cYou don't have enough!"
+    cost-header: "&eCost:"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&aClick to select!"
+    click-buy: "&aClick to buy!"
+    not-enough: "&cNot enough items!"
+    no-more: "&7No more items to trade"
+    no-more-lore: "&cNot enough in inventory"
