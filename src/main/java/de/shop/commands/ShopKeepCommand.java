@@ -3,6 +3,8 @@ package de.shop.commands;
 import de.shop.VillagerShop;
 import de.shop.data.ShopData;
 import de.shop.data.ShopDataManager;
+import de.shop.lang.Lang;
+import de.shop.lang.LanguageManager;
 import de.shop.listeners.ShopEditorListener;
 import org.bukkit.*;
 import org.bukkit.command.*;
@@ -15,6 +17,9 @@ import java.util.*;
 
 public class ShopKeepCommand implements CommandExecutor, TabCompleter {
 
+    public static final String PERM_ADMIN = "shopkeeperplus.admin";
+    public static final String PERM_LANG = "shopkeeperplus.lang";
+
     private final VillagerShop plugin;
 
     public ShopKeepCommand(VillagerShop plugin) {
@@ -23,23 +28,35 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        // /shopkeep lang is open to everybody (shopkeeperplus.lang, default: true) so that
+        // customers can pick their own language. Everything else needs shopkeeperplus.admin.
+        if (args.length >= 1 && args[0].equalsIgnoreCase("lang")) {
+            if (!sender.hasPermission(PERM_LANG)) {
+                Lang.send(sender, "general.no-permission");
+                return true;
+            }
+            handleLang(sender, args);
+            return true;
+        }
+
+        if (!sender.hasPermission(PERM_ADMIN)) {
+            Lang.send(sender, "general.no-permission");
+            return true;
+        }
+
         if (!(sender instanceof Player player)) {
             if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
                 plugin.reloadPlugin();
-                sender.sendMessage("§aPlugin reloaded!");
+                Lang.send(sender, "command.reloaded");
                 return true;
             }
-            sender.sendMessage("§cOnly players can use this!");
+            Lang.send(sender, "general.players-only");
             return true;
         }
-        
+
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
-            if (!player.hasPermission("shopkeeperplus.admin")) {
-                player.sendMessage("§cYou don't have permission!");
-                return true;
-            }
             plugin.reloadPlugin();
-            player.sendMessage("§aShopKeeperPlus reloaded successfully!");
+            Lang.send(player, "command.reloaded");
             return true;
         }
 
@@ -50,11 +67,11 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
 
         if (args.length == 2 && args[0].equalsIgnoreCase("type")) {
             EntityType type;
-            try { type = EntityType.valueOf(args[1].toUpperCase()); } 
-            catch (IllegalArgumentException e) { player.sendMessage("§cInvalid entity: " + args[1]); return true; }
-            
+            try { type = EntityType.valueOf(args[1].toUpperCase()); }
+            catch (IllegalArgumentException e) { Lang.send(player, "command.invalid-entity", "entity", args[1]); return true; }
+
             if (!isValidShopEntity(type)) {
-                player.sendMessage("§c" + type.name() + " does not support custom trades!");
+                Lang.send(player, "command.unsupported-entity", "type", type.name());
                 return true;
             }
             spawnShopkeeper(player, type);
@@ -91,52 +108,92 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        player.sendMessage("§e/shopkeep §7- Spawn a Villager shopkeeper");
-        player.sendMessage("§e/shopkeep type <entity> §7- Spawn a custom entity shopkeeper");
-        player.sendMessage("§e/shopkeep delete <name> §7- Delete a shopkeeper");
-        player.sendMessage("§e/shopkeep movehere <name> §7- Move a shopkeeper to you");
-        player.sendMessage("§e/shopkeep tp <name> §7- Teleport to a shopkeeper");
-        player.sendMessage("§e/shopkeep rename <name> <newName> §7- Rename a shopkeeper");
-        player.sendMessage("§e/shopkeep changetype <name> <type> §7- Change entity type of a shopkeeper");
-        player.sendMessage("§e/shopkeep reload §7- Reload the plugin");
+        sendHelp(player);
         return true;
     }
+
+    private void sendHelp(CommandSender s) {
+        helpLine(s, "/shopkeep", "help.spawn");
+        helpLine(s, "/shopkeep type <entity>", "help.type");
+        helpLine(s, "/shopkeep delete <name>", "help.delete");
+        helpLine(s, "/shopkeep movehere <name>", "help.movehere");
+        helpLine(s, "/shopkeep tp <name>", "help.tp");
+        helpLine(s, "/shopkeep rename <name> <newName>", "help.rename");
+        helpLine(s, "/shopkeep changetype <name> <type>", "help.changetype");
+        helpLine(s, "/shopkeep lang <Auto|Language>", "help.lang");
+        helpLine(s, "/shopkeep reload", "help.reload");
+    }
+
+    private void helpLine(CommandSender s, String usage, String descKey) {
+        s.sendMessage("§e" + usage + " §7- " + Lang.tr(s, descKey));
+    }
+
+    // ------------------------------------------------------------------ /shopkeep lang
+
+    private void handleLang(CommandSender sender, String[] args) {
+        LanguageManager lm = plugin.getLanguageManager();
+
+        if (args.length < 2) {
+            String code = lm.codeFor(sender);
+            String mode = Lang.tr(sender, lm.hasManualChoice(sender) ? "language.mode-manual" : "language.mode-auto");
+            Lang.send(sender, "language.current", "language", lm.nameOf(code), "code", code, "mode", mode);
+            Lang.send(sender, "language.available", "list", lm.describeAll());
+            Lang.send(sender, "language.usage");
+            return;
+        }
+
+        String parsed = lm.parse(args[1]);
+        if (parsed == null) {
+            Lang.send(sender, "language.unknown", "input", args[1]);
+            Lang.send(sender, "language.available", "list", lm.describeAll());
+            return;
+        }
+
+        lm.setChoice(sender, parsed);
+        if (parsed.equals(LanguageManager.AUTO)) {
+            Lang.send(sender, "language.auto", "language", lm.nameOf(lm.codeFor(sender)));
+        } else {
+            Lang.send(sender, "language.set", "language", lm.nameOf(parsed), "code", parsed);
+        }
+    }
+
+    // ------------------------------------------------------------------ sub-commands
 
     private void tpShopkeeper(Player player, String name) {
         if (name.endsWith(".yml")) name = name.substring(0, name.length() - 4);
         ShopData data = plugin.getShopDataManager().getByName(name);
-        if (data == null) { player.sendMessage("§cShopkeeper '" + name + "' not found!"); return; }
-        if (data.getLocation() == null) { player.sendMessage("§cNo location found for this shopkeeper!"); return; }
-        
+        if (data == null) { Lang.send(player, "command.not-found", "name", name); return; }
+        if (data.getLocation() == null) { Lang.send(player, "command.no-location"); return; }
+
         player.teleport(data.getLocation());
-        player.sendMessage("§aTeleported to shopkeeper '" + name + "'.");
+        Lang.send(player, "command.teleported", "name", name);
     }
 
     private void changeType(Player player, String name, String typeStr) {
         if (name.endsWith(".yml")) name = name.substring(0, name.length() - 4);
         ShopData data = plugin.getShopDataManager().getByName(name);
-        if (data == null) { player.sendMessage("§cShopkeeper '" + name + "' not found!"); return; }
+        if (data == null) { Lang.send(player, "command.not-found", "name", name); return; }
 
         EntityType type;
-        try { type = EntityType.valueOf(typeStr.toUpperCase()); } 
-        catch (Exception e) { player.sendMessage("§cInvalid entity type!"); return; }
+        try { type = EntityType.valueOf(typeStr.toUpperCase()); }
+        catch (Exception e) { Lang.send(player, "command.invalid-type"); return; }
 
-        if (!isValidShopEntity(type)) { player.sendMessage("§cThis entity cannot be a shopkeeper!"); return; }
+        if (!isValidShopEntity(type)) { Lang.send(player, "command.cannot-be-shopkeeper"); return; }
 
         if (data.getEntityUuid() != null) {
             Entity old = Bukkit.getEntity(data.getEntityUuid());
             if (old != null) old.remove();
         }
-        
+
         data.setEntityType(type);
         plugin.getShopDataManager().spawnEntity(data);
-        player.sendMessage("§aChanged type to " + type.name() + " and respawned!");
+        Lang.send(player, "command.type-changed", "type", type.name());
     }
 
     private void moveHere(Player player, String name) {
         if (name.endsWith(".yml")) name = name.substring(0, name.length() - 4);
         ShopData data = plugin.getShopDataManager().getByName(name);
-        if (data == null) { player.sendMessage("§cShopkeeper '" + name + "' not found!"); return; }
+        if (data == null) { Lang.send(player, "command.not-found", "name", name); return; }
 
         if (data.getEntityUuid() != null) {
             Entity old = Bukkit.getEntity(data.getEntityUuid());
@@ -145,13 +202,13 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
 
         data.setLocation(player.getLocation());
         plugin.getShopDataManager().spawnEntity(data);
-        player.sendMessage("§aShopkeeper '" + name + "' moved to your location!");
+        Lang.send(player, "command.moved", "name", name);
     }
 
     private void renameShopkeeper(Player player, String name, String newName) {
         if (name.endsWith(".yml")) name = name.substring(0, name.length() - 4);
         ShopData data = plugin.getShopDataManager().getByName(name);
-        if (data == null) { player.sendMessage("§cShopkeeper '" + name + "' not found!"); return; }
+        if (data == null) { Lang.send(player, "command.not-found", "name", name); return; }
 
         String colored = ChatColor.translateAlternateColorCodes('&', newName);
         data.setCustomName(colored);
@@ -167,15 +224,15 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
         boolean renamed = plugin.getShopDataManager().renameFile(data, colored);
         plugin.getShopDataManager().save(data);
 
-        player.sendMessage("§aShopkeeper renamed to: " + colored);
-        if (renamed) player.sendMessage("§7File: §f" + data.getFileName() + ".yml");
-        else player.sendMessage("§eFile rename failed — name applied but yml kept.");
+        Lang.send(player, "command.renamed", "name", colored);
+        if (renamed) Lang.send(player, "command.renamed-file", "file", data.getFileName());
+        else Lang.send(player, "command.rename-file-failed");
     }
 
     private void deleteShopkeeper(Player player, String name) {
         if (name.endsWith(".yml")) name = name.substring(0, name.length() - 4);
         ShopData data = plugin.getShopDataManager().getByName(name);
-        if (data == null) { player.sendMessage("§cShopkeeper '" + name + "' not found!"); return; }
+        if (data == null) { Lang.send(player, "command.not-found", "name", name); return; }
 
         if (data.getEntityUuid() != null) {
             Entity entity = Bukkit.getEntity(data.getEntityUuid());
@@ -183,7 +240,7 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
         }
 
         plugin.getShopDataManager().delete(data);
-        player.sendMessage("§aShopkeeper '" + name + "' deleted!");
+        Lang.send(player, "command.deleted", "name", name);
     }
 
     private void spawnShopkeeper(Player player, EntityType type) {
@@ -243,21 +300,42 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
         plugin.getShopDataManager().save(data);
         plugin.getShopDataManager().register(data);
 
-        player.sendMessage("§aShopkeeper created!");
-        player.sendMessage("§7Saved as: shopdata/" + fileName + ".yml");
+        Lang.send(player, "command.created");
+        Lang.send(player, "command.saved-as", "file", fileName);
     }
 
     private boolean isValidShopEntity(EntityType type) {
         return type.isAlive() && type.isSpawnable() && type != EntityType.PLAYER;
     }
 
+    // ------------------------------------------------------------------ tab completion
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        boolean admin = sender.hasPermission(PERM_ADMIN);
+        boolean lang = sender.hasPermission(PERM_LANG);
+
         if (args.length == 1) {
-            return List.of("type", "delete", "movehere", "tp", "rename", "changetype", "reload").stream()
+            List<String> subs = new ArrayList<>();
+            if (admin) subs.addAll(List.of("type", "delete", "movehere", "tp", "rename", "changetype", "reload"));
+            if (lang) subs.add("lang");
+            return subs.stream()
                     .filter(s -> s.toLowerCase().startsWith(args[0].toLowerCase()))
                     .toList();
         }
+
+        if (args.length == 2 && args[0].equalsIgnoreCase("lang")) {
+            if (!lang) return List.of();
+            List<String> options = new ArrayList<>();
+            options.add("auto");
+            options.addAll(plugin.getLanguageManager().codes());
+            return options.stream()
+                    .filter(s -> s.toLowerCase().startsWith(args[1].toLowerCase()))
+                    .toList();
+        }
+
+        if (!admin) return List.of();
+
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase("type")) {
                 return Arrays.stream(EntityType.values())
