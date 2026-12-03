@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import de.shop.commands.ShopKeepCommand;
 import de.shop.data.ShopDataManager;
+import de.shop.lang.LanguageManager;
 import de.shop.listeners.*;
 import de.shop.util.PaginationManager;
 import org.bukkit.Bukkit;
@@ -23,6 +24,7 @@ import java.net.URL;
 
 public class VillagerShop extends JavaPlugin {
 
+    private LanguageManager languageManager;
     private PaginationManager paginationManager;
     private ShopDataManager shopDataManager;
     private TeleportListener teleportListener;
@@ -36,6 +38,8 @@ public class VillagerShop extends JavaPlugin {
     @Override
     public void onEnable() {
         // Initialize
+        this.languageManager = new LanguageManager(this);
+        this.languageManager.reload();
         this.paginationManager = new PaginationManager();
         this.shopDataManager = new ShopDataManager(this);
         this.teleportListener = new TeleportListener(this);
@@ -95,7 +99,8 @@ public class VillagerShop extends JavaPlugin {
         // 3. Remove all existing shopkeeper entities to avoid duplicates
         removeAllShopkeepers();
 
-        // 4. Re-initialize Data Manager (loads YAML files from disk)
+        // 4. Reload language files, then re-initialize Data Manager (loads YAML files from disk)
+        if (languageManager != null) languageManager.reload();
         this.shopDataManager = new ShopDataManager(this);
 
         // 5. Restart tasks
@@ -201,6 +206,7 @@ public class VillagerShop extends JavaPlugin {
         getLogger().info("VillagerShop disabled.");
     }
 
+    public LanguageManager getLanguageManager() { return languageManager; }
     public EquipmentGUIListener getEquipmentGUIListener() { return equipmentGUIListener; }
     public PaginationManager getPaginationManager() { return paginationManager; }
     public ShopDataManager getShopDataManager() { return shopDataManager; }
