@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: Español (es)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "Español"
+  english-name: "Spanish"
+
+general:
+  shopkeeper-not-found: "&c¡Tendero no encontrado!"
+  shopdata-not-found: "&c¡Datos de la tienda no encontrados!"
+  no-permission: "&c¡No tienes permiso!"
+  players-only: "&c¡Solo los jugadores pueden usar esto!"
+
+command:
+  reloaded: "&a¡ShopKeeperPlus se recargó correctamente!"
+  invalid-entity: "&cEntidad no válida: {entity}"
+  unsupported-entity: "&c¡{type} no admite comercios personalizados!"
+  not-found: "&c¡Tendero '{name}' no encontrado!"
+  no-location: "&c¡No se encontró ubicación para este tendero!"
+  teleported: "&aTeletransportado al tendero '{name}'."
+  invalid-type: "&c¡Tipo de entidad no válido!"
+  cannot-be-shopkeeper: "&c¡Esta entidad no puede ser un tendero!"
+  type-changed: "&a¡Tipo cambiado a {type} y reaparecido!"
+  moved: "&a¡Tendero '{name}' movido a tu ubicación!"
+  renamed: "&aTendero renombrado a: {name}"
+  renamed-file: "&7Archivo: &f{file}.yml"
+  rename-file-failed: "&eNo se pudo renombrar el archivo - se aplicó el nombre, pero se mantuvo el yml."
+  deleted: "&a¡Tendero '{name}' eliminado!"
+  created: "&a¡Tendero creado!"
+  saved-as: "&7Guardado como: shopdata/{file}.yml"
+
+help:
+  spawn: "Crear un tendero aldeano"
+  type: "Crear un tendero con una entidad personalizada"
+  delete: "Eliminar un tendero"
+  movehere: "Mover un tendero hacia ti"
+  tp: "Teletransportarte a un tendero"
+  rename: "Renombrar un tendero"
+  changetype: "Cambiar el tipo de entidad de un tendero"
+  lang: "Cambiar el idioma del plugin"
+  reload: "Recargar el plugin"
+
+language:
+  usage: "&eUso: &f/shopkeep lang <Auto|Idioma>"
+  current: "&7Idioma actual: &f{language} &7({code}, {mode})"
+  mode-auto: "Automático"
+  mode-manual: "Manual"
+  available: "&7Disponibles: &f{list}"
+  set: "&aIdioma cambiado a &f{language} &7({code})"
+  auto: "&aIdioma configurado en &fAutomático &7(detectado: {language})"
+  unknown: "&cIdioma desconocido: &f{input}"
+
+editor:
+  no-permission: "&c¡No tienes permiso para editar la tienda!"
+  rename-prompt: "&aEscribe en el chat el nuevo nombre del tendero."
+  rename-hint: "&7Usa & para colores. Escribe &c{cancel} &7para cancelar."
+  cancel-word: "cancelar"
+  trades-opened: "&a¡Comercio abierto!"
+  trades-closed: "&c¡Comercio cerrado!"
+  profession-changed: "&bProfesión: {value}"
+  villager-type-changed: "&aTipo de aldeano: {value}"
+  baby-mode: "&d¡Modo bebé!"
+  adult-mode: "&d¡Modo adulto!"
+  deleted: "&c¡Tendero eliminado!"
+  page-saved: "&aPágina {page} guardada &7(&a+{added} &7nuevos, &e~{updated} &7actualizados, &c-{removed} &7eliminados)"
+  name-cancelled: "&cCambio de nombre cancelado."
+  name-file-failed: "&eNombre aplicado, pero falló el cambio de nombre del archivo (conflicto)."
+
+shop:
+  closed: "&c¡Esta tienda está cerrada actualmente!"
+
+teleport:
+  start: "&eHaz clic derecho para teletransportar al tendero al bloque que miras."
+  start-cancel: "&cHaz clic izquierdo para cancelar."
+  no-target: "&cNo se encontró ningún bloque objetivo."
+  done: "&a¡Tendero teletransportado!"
+  cancelled: "&cTeletransporte cancelado."
+
+gui:
+  close: "&cCerrar"
+  equipment:
+    title: "&8Editar equipamiento"
+  editor:
+    title: "&8Editor de ShopkeeperPlus &7(Página {page})"
+    equipment:
+      name: "&eEditar equipamiento"
+      lore: "&7Haz clic para cambiar objetos"
+    trades-open: "&aComercio: ABIERTO"
+    trades-closed: "&cComercio: CERRADO"
+    trades-toggle: "&7Haz clic para alternar el estado del comercio"
+    teleport: "&aTeletransportar tendero"
+    delete: "&cEliminar tendero"
+    rename:
+      name: "&bCambiar nombre de la tienda"
+      current: "&7Actual: {name}"
+      click: "&eHaz clic para renombrar"
+    baby:
+      name: "&dAlternar bebé/adulto"
+      current: "&7Actual: {state}"
+      adult: "Adulto"
+      baby: "Bebé"
+    next-page: "&6Página siguiente"
+    prev-page: "&6Página anterior"
+    badge:
+      name: "&eElegir color de la insignia del aldeano"
+      current: "&7Actual: {badge} &7(Nivel {level})"
+      level-1: "&7Novato (gris)"
+      level-2: "&fAprendiz (piel)"
+      level-3: "&eOficial (amarillo)"
+      level-4: "&aExperto (verde)"
+      level-5: "&bMaestro (azul)"
+    profession:
+      name: "&bCambiar profesión"
+      current: "&7Actual: {value}"
+    type:
+      name: "&aCambiar tipo de aldeano"
+      current: "&7Actual: {value}"
+  shop:
+    default-name: "&6Tendero"
+    title: "{name} &7(Página {page}/{pages})"
+    select-first: "&7Selecciona primero un trato"
+    previous: "&6« Anterior"
+    next: "&6Siguiente »"
+    required: "&7Necesario: &f{amount}"
+    missing: "&c¡No tienes suficiente!"
+    cost-header: "&ePrecio:"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&a¡Haz clic para seleccionar!"
+    click-buy: "&a¡Haz clic para comprar!"
+    not-enough: "&c¡No tienes suficientes objetos!"
+    no-more: "&7No quedan más objetos para comerciar"
+    no-more-lore: "&cNo hay suficientes en el inventario"

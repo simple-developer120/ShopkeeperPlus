@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: Français (fr)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "Français"
+  english-name: "French"
+
+general:
+  shopkeeper-not-found: "&cMarchand introuvable !"
+  shopdata-not-found: "&cDonnées de la boutique introuvables !"
+  no-permission: "&cVous n'avez pas la permission !"
+  players-only: "&cSeuls les joueurs peuvent utiliser ceci !"
+
+command:
+  reloaded: "&aShopKeeperPlus rechargé avec succès !"
+  invalid-entity: "&cEntité invalide : {entity}"
+  unsupported-entity: "&c{type} ne prend pas en charge les échanges personnalisés !"
+  not-found: "&cMarchand '{name}' introuvable !"
+  no-location: "&cAucun emplacement trouvé pour ce marchand !"
+  teleported: "&aTéléporté chez le marchand '{name}'."
+  invalid-type: "&cType d'entité invalide !"
+  cannot-be-shopkeeper: "&cCette entité ne peut pas être un marchand !"
+  type-changed: "&aType changé en {type} et réapparu !"
+  moved: "&aMarchand '{name}' déplacé à votre position !"
+  renamed: "&aMarchand renommé en : {name}"
+  renamed-file: "&7Fichier : &f{file}.yml"
+  rename-file-failed: "&eÉchec du renommage du fichier - nom appliqué, mais le yml est conservé."
+  deleted: "&aMarchand '{name}' supprimé !"
+  created: "&aMarchand créé !"
+  saved-as: "&7Enregistré sous : shopdata/{file}.yml"
+
+help:
+  spawn: "Faire apparaître un marchand villageois"
+  type: "Faire apparaître un marchand d'une autre entité"
+  delete: "Supprimer un marchand"
+  movehere: "Déplacer un marchand vers vous"
+  tp: "Se téléporter à un marchand"
+  rename: "Renommer un marchand"
+  changetype: "Changer le type d'entité d'un marchand"
+  lang: "Changer la langue du plugin"
+  reload: "Recharger le plugin"
+
+language:
+  usage: "&eUtilisation : &f/shopkeep lang <Auto|Langue>"
+  current: "&7Langue actuelle : &f{language} &7({code}, {mode})"
+  mode-auto: "Auto"
+  mode-manual: "Manuel"
+  available: "&7Disponibles : &f{list}"
+  set: "&aLangue changée en &f{language} &7({code})"
+  auto: "&aLangue réglée sur &fAuto &7(détectée : {language})"
+  unknown: "&cLangue inconnue : &f{input}"
+
+editor:
+  no-permission: "&cVous n'avez pas la permission de modifier la boutique !"
+  rename-prompt: "&aSaisissez dans le chat le nouveau nom du marchand."
+  rename-hint: "&7Utilisez & pour les couleurs. Tapez &c{cancel} &7pour annuler."
+  cancel-word: "annuler"
+  trades-opened: "&aÉchanges ouverts !"
+  trades-closed: "&cÉchanges fermés !"
+  profession-changed: "&bProfession : {value}"
+  villager-type-changed: "&aType de villageois : {value}"
+  baby-mode: "&dMode bébé !"
+  adult-mode: "&dMode adulte !"
+  deleted: "&cMarchand supprimé !"
+  page-saved: "&aPage {page} enregistrée &7(&a+{added} &7nouveaux, &e~{updated} &7mis à jour, &c-{removed} &7supprimés)"
+  name-cancelled: "&cChangement de nom annulé."
+  name-file-failed: "&eNom appliqué, mais le renommage du fichier a échoué (conflit)."
+
+shop:
+  closed: "&cCette boutique est actuellement fermée !"
+
+teleport:
+  start: "&eFaites un clic droit pour téléporter le marchand sur le bloc que vous visez."
+  start-cancel: "&cClic gauche pour annuler."
+  no-target: "&cAucun bloc cible trouvé."
+  done: "&aMarchand téléporté !"
+  cancelled: "&cTéléportation annulée."
+
+gui:
+  close: "&cFermer"
+  equipment:
+    title: "&8Modifier l'équipement"
+  editor:
+    title: "&8Éditeur ShopkeeperPlus &7(Page {page})"
+    equipment:
+      name: "&eModifier l'équipement"
+      lore: "&7Cliquez pour changer les objets"
+    trades-open: "&aÉchanges : OUVERTS"
+    trades-closed: "&cÉchanges : FERMÉS"
+    trades-toggle: "&7Cliquez pour basculer l'état des échanges"
+    teleport: "&aTéléporter le marchand"
+    delete: "&cSupprimer le marchand"
+    rename:
+      name: "&bChanger le nom de la boutique"
+      current: "&7Actuel : {name}"
+      click: "&eCliquez pour renommer"
+    baby:
+      name: "&dBasculer bébé/adulte"
+      current: "&7Actuel : {state}"
+      adult: "Adulte"
+      baby: "Bébé"
+    next-page: "&6Page suivante"
+    prev-page: "&6Page précédente"
+    badge:
+      name: "&eChoisir la couleur du badge du villageois"
+      current: "&7Actuel : {badge} &7(Niveau {level})"
+      level-1: "&7Novice (gris)"
+      level-2: "&fApprenti (peau)"
+      level-3: "&eCompagnon (jaune)"
+      level-4: "&aExpert (vert)"
+      level-5: "&bMaître (bleu)"
+    profession:
+      name: "&bChanger la profession"
+      current: "&7Actuel : {value}"
+    type:
+      name: "&aChanger le type de villageois"
+      current: "&7Actuel : {value}"
+  shop:
+    default-name: "&6Marchand"
+    title: "{name} &7(Page {page}/{pages})"
+    select-first: "&7Sélectionnez d'abord un échange"
+    previous: "&6« Précédent"
+    next: "&6Suivant »"
+    required: "&7Requis : &f{amount}"
+    missing: "&cVous n'en avez pas assez !"
+    cost-header: "&ePrix :"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&aCliquez pour sélectionner !"
+    click-buy: "&aCliquez pour acheter !"
+    not-enough: "&cPas assez d'objets !"
+    no-more: "&7Plus d'objets à échanger"
+    no-more-lore: "&cPas assez dans l'inventaire"

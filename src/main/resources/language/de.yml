@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: Deutsch (de)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "Deutsch"
+  english-name: "German"
+
+general:
+  shopkeeper-not-found: "&cHändler nicht gefunden!"
+  shopdata-not-found: "&cShop-Daten nicht gefunden!"
+  no-permission: "&cDazu hast du keine Berechtigung!"
+  players-only: "&cDas können nur Spieler verwenden!"
+
+command:
+  reloaded: "&aShopKeeperPlus wurde erfolgreich neu geladen!"
+  invalid-entity: "&cUngültige Entität: {entity}"
+  unsupported-entity: "&c{type} unterstützt keine eigenen Angebote!"
+  not-found: "&cHändler '{name}' nicht gefunden!"
+  no-location: "&cFür diesen Händler wurde kein Standort gefunden!"
+  teleported: "&aZum Händler '{name}' teleportiert."
+  invalid-type: "&cUngültiger Entitätstyp!"
+  cannot-be-shopkeeper: "&cDiese Entität kann kein Händler sein!"
+  type-changed: "&aTyp zu {type} geändert und neu gespawnt!"
+  moved: "&aHändler '{name}' wurde zu dir bewegt!"
+  renamed: "&aHändler umbenannt in: {name}"
+  renamed-file: "&7Datei: &f{file}.yml"
+  rename-file-failed: "&eDatei konnte nicht umbenannt werden - Name übernommen, YML-Datei bleibt."
+  deleted: "&aHändler '{name}' gelöscht!"
+  created: "&aHändler erstellt!"
+  saved-as: "&7Gespeichert als: shopdata/{file}.yml"
+
+help:
+  spawn: "Einen Dorfbewohner-Händler spawnen"
+  type: "Einen Händler mit eigenem Entitätstyp spawnen"
+  delete: "Einen Händler löschen"
+  movehere: "Einen Händler zu dir bewegen"
+  tp: "Zu einem Händler teleportieren"
+  rename: "Einen Händler umbenennen"
+  changetype: "Entitätstyp eines Händlers ändern"
+  lang: "Plugin-Sprache ändern"
+  reload: "Plugin neu laden"
+
+language:
+  usage: "&eVerwendung: &f/shopkeep lang <Auto|Sprache>"
+  current: "&7Aktuelle Sprache: &f{language} &7({code}, {mode})"
+  mode-auto: "Automatisch"
+  mode-manual: "Manuell"
+  available: "&7Verfügbar: &f{list}"
+  set: "&aSprache geändert zu &f{language} &7({code})"
+  auto: "&aSprache auf &fAutomatisch &7gestellt (erkannt: {language})"
+  unknown: "&cUnbekannte Sprache: &f{input}"
+
+editor:
+  no-permission: "&cDu darfst diesen Shop nicht bearbeiten!"
+  rename-prompt: "&aGib den neuen Händlernamen im Chat ein."
+  rename-hint: "&7Nutze & für Farben. Schreibe &c{cancel}&7, um abzubrechen."
+  cancel-word: "abbrechen"
+  trades-opened: "&aHandel geöffnet!"
+  trades-closed: "&cHandel geschlossen!"
+  profession-changed: "&bBeruf: {value}"
+  villager-type-changed: "&aDorfbewohner-Typ: {value}"
+  baby-mode: "&dBaby-Modus!"
+  adult-mode: "&dErwachsenen-Modus!"
+  deleted: "&cHändler gelöscht!"
+  page-saved: "&aSeite {page} gespeichert &7(&a+{added} &7neu, &e~{updated} &7aktualisiert, &c-{removed} &7entfernt)"
+  name-cancelled: "&cNamensänderung abgebrochen."
+  name-file-failed: "&eName übernommen, aber Datei konnte nicht umbenannt werden (Konflikt)."
+
+shop:
+  closed: "&cDieser Shop ist derzeit geschlossen!"
+
+teleport:
+  start: "&eRechtsklick, um den Händler zum angesehenen Block zu teleportieren."
+  start-cancel: "&cLinksklick zum Abbrechen."
+  no-target: "&cKein Zielblock gefunden."
+  done: "&aHändler teleportiert!"
+  cancelled: "&cTeleportation abgebrochen."
+
+gui:
+  close: "&cSchließen"
+  equipment:
+    title: "&8Ausrüstung bearbeiten"
+  editor:
+    title: "&8ShopkeeperPlus Editor &7(Seite {page})"
+    equipment:
+      name: "&eAusrüstung bearbeiten"
+      lore: "&7Klicke, um Gegenstände zu ändern"
+    trades-open: "&aHandel: OFFEN"
+    trades-closed: "&cHandel: GESCHLOSSEN"
+    trades-toggle: "&7Klicke, um den Handelsstatus umzuschalten"
+    teleport: "&aHändler teleportieren"
+    delete: "&cHändler löschen"
+    rename:
+      name: "&bShop-Namen ändern"
+      current: "&7Aktuell: {name}"
+      click: "&eKlicke zum Umbenennen"
+    baby:
+      name: "&dBaby/Erwachsen umschalten"
+      current: "&7Aktuell: {state}"
+      adult: "Erwachsen"
+      baby: "Baby"
+    next-page: "&6Nächste Seite"
+    prev-page: "&6Vorherige Seite"
+    badge:
+      name: "&eAbzeichenfarbe des Dorfbewohners wählen"
+      current: "&7Aktuell: {badge} &7(Stufe {level})"
+      level-1: "&7Neuling (Grau)"
+      level-2: "&fLehrling (Haut)"
+      level-3: "&eGeselle (Gelb)"
+      level-4: "&aExperte (Grün)"
+      level-5: "&bMeister (Blau)"
+    profession:
+      name: "&bBeruf ändern"
+      current: "&7Aktuell: {value}"
+    type:
+      name: "&aDorfbewohner-Typ ändern"
+      current: "&7Aktuell: {value}"
+  shop:
+    default-name: "&6Händler"
+    title: "{name} &7(Seite {page}/{pages})"
+    select-first: "&7Wähle zuerst ein Angebot"
+    previous: "&6« Zurück"
+    next: "&6Weiter »"
+    required: "&7Benötigt: &f{amount}"
+    missing: "&cDu hast nicht genug!"
+    cost-header: "&ePreis:"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&aKlicke zum Auswählen!"
+    click-buy: "&aKlicke zum Kaufen!"
+    not-enough: "&cNicht genug Gegenstände!"
+    no-more: "&7Keine weiteren Gegenstände zum Handeln"
+    no-more-lore: "&cNicht genug im Inventar"

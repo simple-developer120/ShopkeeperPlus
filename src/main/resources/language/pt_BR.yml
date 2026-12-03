@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: Português (Brasil) (pt_BR)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "Português (Brasil)"
+  english-name: "Portuguese Brazil"
+
+general:
+  shopkeeper-not-found: "&cLojista não encontrado!"
+  shopdata-not-found: "&cDados da loja não encontrados!"
+  no-permission: "&cVocê não tem permissão!"
+  players-only: "&cApenas jogadores podem usar isto!"
+
+command:
+  reloaded: "&aShopKeeperPlus recarregado com sucesso!"
+  invalid-entity: "&cEntidade inválida: {entity}"
+  unsupported-entity: "&c{type} não suporta trocas personalizadas!"
+  not-found: "&cLojista '{name}' não encontrado!"
+  no-location: "&cNenhuma localização encontrada para este lojista!"
+  teleported: "&aTeleportado para o lojista '{name}'."
+  invalid-type: "&cTipo de entidade inválido!"
+  cannot-be-shopkeeper: "&cEsta entidade não pode ser um lojista!"
+  type-changed: "&aTipo alterado para {type} e reaparecido!"
+  moved: "&aLojista '{name}' movido para a sua localização!"
+  renamed: "&aLojista renomeado para: {name}"
+  renamed-file: "&7Arquivo: &f{file}.yml"
+  rename-file-failed: "&eFalha ao renomear o arquivo - nome aplicado, mas o yml foi mantido."
+  deleted: "&aLojista '{name}' excluído!"
+  created: "&aLojista criado!"
+  saved-as: "&7Salvo como: shopdata/{file}.yml"
+
+help:
+  spawn: "Criar um lojista aldeão"
+  type: "Criar um lojista com entidade personalizada"
+  delete: "Excluir um lojista"
+  movehere: "Mover um lojista até você"
+  tp: "Teleportar-se até um lojista"
+  rename: "Renomear um lojista"
+  changetype: "Alterar o tipo de entidade de um lojista"
+  lang: "Alterar o idioma do plugin"
+  reload: "Recarregar o plugin"
+
+language:
+  usage: "&eUso: &f/shopkeep lang <Auto|Idioma>"
+  current: "&7Idioma atual: &f{language} &7({code}, {mode})"
+  mode-auto: "Automático"
+  mode-manual: "Manual"
+  available: "&7Disponíveis: &f{list}"
+  set: "&aIdioma alterado para &f{language} &7({code})"
+  auto: "&aIdioma definido como &fAutomático &7(detectado: {language})"
+  unknown: "&cIdioma desconhecido: &f{input}"
+
+editor:
+  no-permission: "&cVocê não tem permissão para editar a loja!"
+  rename-prompt: "&aDigite no chat o novo nome do lojista."
+  rename-hint: "&7Use & para cores. Digite &c{cancel} &7para cancelar."
+  cancel-word: "cancelar"
+  trades-opened: "&aTrocas abertas!"
+  trades-closed: "&cTrocas fechadas!"
+  profession-changed: "&bProfissão: {value}"
+  villager-type-changed: "&aTipo de aldeão: {value}"
+  baby-mode: "&dModo bebê!"
+  adult-mode: "&dModo adulto!"
+  deleted: "&cLojista excluído!"
+  page-saved: "&aPágina {page} salva &7(&a+{added} &7novas, &e~{updated} &7atualizadas, &c-{removed} &7removidas)"
+  name-cancelled: "&cAlteração de nome cancelada."
+  name-file-failed: "&eNome aplicado, mas falha ao renomear o arquivo (conflito)."
+
+shop:
+  closed: "&cEsta loja está fechada no momento!"
+
+teleport:
+  start: "&eClique com o botão direito para teleportar o lojista ao bloco que você está olhando."
+  start-cancel: "&cClique com o botão esquerdo para cancelar."
+  no-target: "&cNenhum bloco alvo encontrado."
+  done: "&aLojista teleportado!"
+  cancelled: "&cTeleporte cancelado."
+
+gui:
+  close: "&cFechar"
+  equipment:
+    title: "&8Editar equipamento"
+  editor:
+    title: "&8Editor do ShopkeeperPlus &7(Página {page})"
+    equipment:
+      name: "&eEditar equipamento"
+      lore: "&7Clique para alterar os itens"
+    trades-open: "&aTrocas: ABERTAS"
+    trades-closed: "&cTrocas: FECHADAS"
+    trades-toggle: "&7Clique para alternar o estado das trocas"
+    teleport: "&aTeleportar lojista"
+    delete: "&cExcluir lojista"
+    rename:
+      name: "&bAlterar nome da loja"
+      current: "&7Atual: {name}"
+      click: "&eClique para renomear"
+    baby:
+      name: "&dAlternar bebê/adulto"
+      current: "&7Atual: {state}"
+      adult: "Adulto"
+      baby: "Bebê"
+    next-page: "&6Próxima página"
+    prev-page: "&6Página anterior"
+    badge:
+      name: "&eEscolher cor do distintivo do aldeão"
+      current: "&7Atual: {badge} &7(Nível {level})"
+      level-1: "&7Novato (cinza)"
+      level-2: "&fAprendiz (pele)"
+      level-3: "&eArtesão (amarelo)"
+      level-4: "&aEspecialista (verde)"
+      level-5: "&bMestre (azul)"
+    profession:
+      name: "&bAlterar profissão"
+      current: "&7Atual: {value}"
+    type:
+      name: "&aAlterar tipo de aldeão"
+      current: "&7Atual: {value}"
+  shop:
+    default-name: "&6Lojista"
+    title: "{name} &7(Página {page}/{pages})"
+    select-first: "&7Selecione uma troca primeiro"
+    previous: "&6« Anterior"
+    next: "&6Próxima »"
+    required: "&7Necessário: &f{amount}"
+    missing: "&cVocê não tem o suficiente!"
+    cost-header: "&ePreço:"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&aClique para selecionar!"
+    click-buy: "&aClique para comprar!"
+    not-enough: "&cItens insuficientes!"
+    no-more: "&7Não há mais itens para trocar"
+    no-more-lore: "&cNão há o suficiente no inventário"

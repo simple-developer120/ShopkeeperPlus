@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: 简体中文 (zh_CN)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "简体中文"
+  english-name: "Chinese Simplified"
+
+general:
+  shopkeeper-not-found: "&c未找到商人！"
+  shopdata-not-found: "&c未找到商店数据！"
+  no-permission: "&c你没有权限！"
+  players-only: "&c只有玩家可以使用！"
+
+command:
+  reloaded: "&aShopKeeperPlus 重载成功！"
+  invalid-entity: "&c无效的实体：{entity}"
+  unsupported-entity: "&c{type} 不支持自定义交易！"
+  not-found: "&c未找到商人 '{name}'！"
+  no-location: "&c未找到该商人的位置！"
+  teleported: "&a已传送到商人 '{name}'。"
+  invalid-type: "&c无效的实体类型！"
+  cannot-be-shopkeeper: "&c该实体不能作为商人！"
+  type-changed: "&a已将类型更改为 {type} 并重新生成！"
+  moved: "&a商人 '{name}' 已移动到你的位置！"
+  renamed: "&a商人已重命名为：{name}"
+  renamed-file: "&7文件：&f{file}.yml"
+  rename-file-failed: "&e文件重命名失败 - 名称已应用，但 yml 文件保持不变。"
+  deleted: "&a商人 '{name}' 已删除！"
+  created: "&a商人已创建！"
+  saved-as: "&7已保存为：shopdata/{file}.yml"
+
+help:
+  spawn: "生成村民商人"
+  type: "生成自定义实体商人"
+  delete: "删除商人"
+  movehere: "将商人移动到你身边"
+  tp: "传送到商人处"
+  rename: "重命名商人"
+  changetype: "更改商人的实体类型"
+  lang: "更改插件语言"
+  reload: "重载插件"
+
+language:
+  usage: "&e用法：&f/shopkeep lang <Auto|语言>"
+  current: "&7当前语言：&f{language} &7({code}，{mode})"
+  mode-auto: "自动"
+  mode-manual: "手动"
+  available: "&7可用语言：&f{list}"
+  set: "&a语言已切换为 &f{language} &7({code})"
+  auto: "&a语言已设为 &f自动 &7(检测到：{language})"
+  unknown: "&c未知语言：&f{input}"
+
+editor:
+  no-permission: "&c你没有编辑商店的权限！"
+  rename-prompt: "&a请在聊天中输入商人的新名称。"
+  rename-hint: "&7使用 & 添加颜色。输入 &c{cancel} &7取消。"
+  cancel-word: "取消"
+  trades-opened: "&a交易已开启！"
+  trades-closed: "&c交易已关闭！"
+  profession-changed: "&b职业：{value}"
+  villager-type-changed: "&a村民类型：{value}"
+  baby-mode: "&d幼年模式！"
+  adult-mode: "&d成年模式！"
+  deleted: "&c商人已删除！"
+  page-saved: "&a第 {page} 页已保存 &7(&a+{added} &7新增，&e~{updated} &7更新，&c-{removed} &7移除)"
+  name-cancelled: "&c已取消更改名称。"
+  name-file-failed: "&e名称已应用，但文件重命名失败（冲突）。"
+
+shop:
+  closed: "&c该商店当前已关闭！"
+
+teleport:
+  start: "&e右键点击，将商人传送到你所看向的方块。"
+  start-cancel: "&c左键点击取消。"
+  no-target: "&c未找到目标方块。"
+  done: "&a商人已传送！"
+  cancelled: "&c已取消传送。"
+
+gui:
+  close: "&c关闭"
+  equipment:
+    title: "&8编辑装备"
+  editor:
+    title: "&8ShopkeeperPlus 编辑器 &7(第 {page} 页)"
+    equipment:
+      name: "&e编辑装备"
+      lore: "&7点击更换物品"
+    trades-open: "&a交易：开启"
+    trades-closed: "&c交易：关闭"
+    trades-toggle: "&7点击切换交易状态"
+    teleport: "&a传送商人"
+    delete: "&c删除商人"
+    rename:
+      name: "&b更改商店名称"
+      current: "&7当前：{name}"
+      click: "&e点击重命名"
+    baby:
+      name: "&d切换幼年/成年"
+      current: "&7当前：{state}"
+      adult: "成年"
+      baby: "幼年"
+    next-page: "&6下一页"
+    prev-page: "&6上一页"
+    badge:
+      name: "&e选择村民徽章颜色"
+      current: "&7当前：{badge} &7(等级 {level})"
+      level-1: "&7新手 (灰色)"
+      level-2: "&f学徒 (肤色)"
+      level-3: "&e熟手 (黄色)"
+      level-4: "&a专家 (绿色)"
+      level-5: "&b大师 (蓝色)"
+    profession:
+      name: "&b更改职业"
+      current: "&7当前：{value}"
+    type:
+      name: "&a更改村民类型"
+      current: "&7当前：{value}"
+  shop:
+    default-name: "&6商人"
+    title: "{name} &7(第 {page}/{pages} 页)"
+    select-first: "&7请先选择一项交易"
+    previous: "&6« 上一页"
+    next: "&6下一页 »"
+    required: "&7需要：&f{amount}"
+    missing: "&c你的数量不足！"
+    cost-header: "&e价格："
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&a点击选择！"
+    click-buy: "&a点击购买！"
+    not-enough: "&c物品不足！"
+    no-more: "&7没有更多可交易的物品"
+    no-more-lore: "&c背包中数量不足"

@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: Türkçe (tr)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "Türkçe"
+  english-name: "Turkish"
+
+general:
+  shopkeeper-not-found: "&cSatıcı bulunamadı!"
+  shopdata-not-found: "&cMağaza verisi bulunamadı!"
+  no-permission: "&cBunun için iznin yok!"
+  players-only: "&cBunu yalnızca oyuncular kullanabilir!"
+
+command:
+  reloaded: "&aShopKeeperPlus başarıyla yeniden yüklendi!"
+  invalid-entity: "&cGeçersiz varlık: {entity}"
+  unsupported-entity: "&c{type} özel ticareti desteklemiyor!"
+  not-found: "&c'{name}' adlı satıcı bulunamadı!"
+  no-location: "&cBu satıcı için konum bulunamadı!"
+  teleported: "&a'{name}' adlı satıcıya ışınlandın."
+  invalid-type: "&cGeçersiz varlık türü!"
+  cannot-be-shopkeeper: "&cBu varlık satıcı olamaz!"
+  type-changed: "&aTür {type} olarak değiştirildi ve yeniden oluşturuldu!"
+  moved: "&a'{name}' adlı satıcı yanına taşındı!"
+  renamed: "&aSatıcının yeni adı: {name}"
+  renamed-file: "&7Dosya: &f{file}.yml"
+  rename-file-failed: "&eDosya yeniden adlandırılamadı - ad uygulandı ancak yml dosyası korundu."
+  deleted: "&a'{name}' adlı satıcı silindi!"
+  created: "&aSatıcı oluşturuldu!"
+  saved-as: "&7Kaydedildi: shopdata/{file}.yml"
+
+help:
+  spawn: "Köylü satıcı oluştur"
+  type: "Özel varlık türünde satıcı oluştur"
+  delete: "Bir satıcıyı sil"
+  movehere: "Bir satıcıyı yanına taşı"
+  tp: "Bir satıcıya ışınlan"
+  rename: "Bir satıcıyı yeniden adlandır"
+  changetype: "Bir satıcının varlık türünü değiştir"
+  lang: "Eklenti dilini değiştir"
+  reload: "Eklentiyi yeniden yükle"
+
+language:
+  usage: "&eKullanım: &f/shopkeep lang <Auto|Dil>"
+  current: "&7Geçerli dil: &f{language} &7({code}, {mode})"
+  mode-auto: "Otomatik"
+  mode-manual: "Manuel"
+  available: "&7Mevcut: &f{list}"
+  set: "&aDil değiştirildi: &f{language} &7({code})"
+  auto: "&aDil &fOtomatik &7olarak ayarlandı (algılanan: {language})"
+  unknown: "&cBilinmeyen dil: &f{input}"
+
+editor:
+  no-permission: "&cMağazayı düzenleme iznin yok!"
+  rename-prompt: "&aSatıcının yeni adını sohbete yaz."
+  rename-hint: "&7Renkler için & kullan. İptal etmek için &c{cancel} &7yaz."
+  cancel-word: "iptal"
+  trades-opened: "&aTicaret açıldı!"
+  trades-closed: "&cTicaret kapatıldı!"
+  profession-changed: "&bMeslek: {value}"
+  villager-type-changed: "&aKöylü türü: {value}"
+  baby-mode: "&dBebek modu!"
+  adult-mode: "&dYetişkin modu!"
+  deleted: "&cSatıcı silindi!"
+  page-saved: "&a{page}. sayfa kaydedildi &7(&a+{added} &7yeni, &e~{updated} &7güncellendi, &c-{removed} &7silindi)"
+  name-cancelled: "&cAd değiştirme iptal edildi."
+  name-file-failed: "&eAd uygulandı ancak dosya yeniden adlandırılamadı (çakışma)."
+
+shop:
+  closed: "&cBu mağaza şu anda kapalı!"
+
+teleport:
+  start: "&eSatıcıyı baktığın bloğa ışınlamak için sağ tıkla."
+  start-cancel: "&cİptal etmek için sol tıkla."
+  no-target: "&cHedef blok bulunamadı."
+  done: "&aSatıcı ışınlandı!"
+  cancelled: "&cIşınlanma iptal edildi."
+
+gui:
+  close: "&cKapat"
+  equipment:
+    title: "&8Ekipmanı Düzenle"
+  editor:
+    title: "&8ShopkeeperPlus Düzenleyici &7(Sayfa {page})"
+    equipment:
+      name: "&eEkipmanı Düzenle"
+      lore: "&7Eşyaları değiştirmek için tıkla"
+    trades-open: "&aTicaret: AÇIK"
+    trades-closed: "&cTicaret: KAPALI"
+    trades-toggle: "&7Ticaret durumunu değiştirmek için tıkla"
+    teleport: "&aSatıcıyı Işınla"
+    delete: "&cSatıcıyı Sil"
+    rename:
+      name: "&bMağaza Adını Değiştir"
+      current: "&7Şu an: {name}"
+      click: "&eYeniden adlandırmak için tıkla"
+    baby:
+      name: "&dBebek/Yetişkin Değiştir"
+      current: "&7Şu an: {state}"
+      adult: "Yetişkin"
+      baby: "Bebek"
+    next-page: "&6Sonraki Sayfa"
+    prev-page: "&6Önceki Sayfa"
+    badge:
+      name: "&eKöylü rozet rengini seç"
+      current: "&7Şu an: {badge} &7(Seviye {level})"
+      level-1: "&7Çaylak (Gri)"
+      level-2: "&fÇırak (Ten)"
+      level-3: "&eKalfa (Sarı)"
+      level-4: "&aUzman (Yeşil)"
+      level-5: "&bUsta (Mavi)"
+    profession:
+      name: "&bMesleği Değiştir"
+      current: "&7Şu an: {value}"
+    type:
+      name: "&aKöylü Türünü Değiştir"
+      current: "&7Şu an: {value}"
+  shop:
+    default-name: "&6Satıcı"
+    title: "{name} &7(Sayfa {page}/{pages})"
+    select-first: "&7Önce bir ticaret seç"
+    previous: "&6« Önceki"
+    next: "&6Sonraki »"
+    required: "&7Gerekli: &f{amount}"
+    missing: "&cYeterli eşyan yok!"
+    cost-header: "&eFiyat:"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&aSeçmek için tıkla!"
+    click-buy: "&aSatın almak için tıkla!"
+    not-enough: "&cYeterli eşya yok!"
+    no-more: "&7Ticaret için başka eşya kalmadı"
+    no-more-lore: "&cEnvanterde yeterli yok"

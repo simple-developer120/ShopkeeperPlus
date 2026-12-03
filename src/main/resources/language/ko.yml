@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: 한국어 (ko)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "한국어"
+  english-name: "Korean"
+
+general:
+  shopkeeper-not-found: "&c상인을 찾을 수 없습니다!"
+  shopdata-not-found: "&c상점 데이터를 찾을 수 없습니다!"
+  no-permission: "&c권한이 없습니다!"
+  players-only: "&c플레이어만 사용할 수 있습니다!"
+
+command:
+  reloaded: "&aShopKeeperPlus를 성공적으로 다시 불러왔습니다!"
+  invalid-entity: "&c잘못된 엔티티: {entity}"
+  unsupported-entity: "&c{type}은(는) 사용자 지정 거래를 지원하지 않습니다!"
+  not-found: "&c상인 '{name}'을(를) 찾을 수 없습니다!"
+  no-location: "&c이 상인의 위치를 찾을 수 없습니다!"
+  teleported: "&a상인 '{name}'에게 이동했습니다."
+  invalid-type: "&c잘못된 엔티티 유형입니다!"
+  cannot-be-shopkeeper: "&c이 엔티티는 상인이 될 수 없습니다!"
+  type-changed: "&a유형을 {type}(으)로 변경하고 다시 소환했습니다!"
+  moved: "&a상인 '{name}'을(를) 내 위치로 이동했습니다!"
+  renamed: "&a상인 이름이 변경되었습니다: {name}"
+  renamed-file: "&7파일: &f{file}.yml"
+  rename-file-failed: "&e파일 이름 변경 실패 - 이름은 적용되었지만 yml 파일은 유지됩니다."
+  deleted: "&a상인 '{name}'을(를) 삭제했습니다!"
+  created: "&a상인이 생성되었습니다!"
+  saved-as: "&7저장됨: shopdata/{file}.yml"
+
+help:
+  spawn: "주민 상인 소환"
+  type: "사용자 지정 엔티티 상인 소환"
+  delete: "상인 삭제"
+  movehere: "상인을 내 위치로 이동"
+  tp: "상인에게 순간이동"
+  rename: "상인 이름 변경"
+  changetype: "상인의 엔티티 유형 변경"
+  lang: "플러그인 언어 변경"
+  reload: "플러그인 다시 불러오기"
+
+language:
+  usage: "&e사용법: &f/shopkeep lang <Auto|언어>"
+  current: "&7현재 언어: &f{language} &7({code}, {mode})"
+  mode-auto: "자동"
+  mode-manual: "수동"
+  available: "&7사용 가능: &f{list}"
+  set: "&a언어를 변경했습니다: &f{language} &7({code})"
+  auto: "&a언어를 자동으로 설정했습니다 &7(감지됨: {language})"
+  unknown: "&c알 수 없는 언어: &f{input}"
+
+editor:
+  no-permission: "&c상점을 편집할 권한이 없습니다!"
+  rename-prompt: "&a채팅에 상인의 새 이름을 입력하세요."
+  rename-hint: "&7색상은 & 를 사용하세요. 취소하려면 &c{cancel} &7을(를) 입력하세요."
+  cancel-word: "취소"
+  trades-opened: "&a거래가 열렸습니다!"
+  trades-closed: "&c거래가 닫혔습니다!"
+  profession-changed: "&b직업: {value}"
+  villager-type-changed: "&a주민 유형: {value}"
+  baby-mode: "&d아기 모드!"
+  adult-mode: "&d어른 모드!"
+  deleted: "&c상인이 삭제되었습니다!"
+  page-saved: "&a{page}페이지 저장됨 &7(&a+{added} &7신규, &e~{updated} &7수정, &c-{removed} &7삭제)"
+  name-cancelled: "&c이름 변경이 취소되었습니다."
+  name-file-failed: "&e이름은 적용되었지만 파일 이름 변경에 실패했습니다 (충돌)."
+
+shop:
+  closed: "&c이 상점은 현재 닫혀 있습니다!"
+
+teleport:
+  start: "&e우클릭하면 바라보는 블록으로 상인을 순간이동시킵니다."
+  start-cancel: "&c좌클릭하면 취소됩니다."
+  no-target: "&c대상 블록을 찾을 수 없습니다."
+  done: "&a상인을 순간이동했습니다!"
+  cancelled: "&c순간이동이 취소되었습니다."
+
+gui:
+  close: "&c닫기"
+  equipment:
+    title: "&8장비 편집"
+  editor:
+    title: "&8ShopkeeperPlus 편집기 &7({page}페이지)"
+    equipment:
+      name: "&e장비 편집"
+      lore: "&7클릭하여 아이템 변경"
+    trades-open: "&a거래: 열림"
+    trades-closed: "&c거래: 닫힘"
+    trades-toggle: "&7클릭하여 거래 상태 전환"
+    teleport: "&a상인 순간이동"
+    delete: "&c상인 삭제"
+    rename:
+      name: "&b상점 이름 변경"
+      current: "&7현재: {name}"
+      click: "&e클릭하여 이름 변경"
+    baby:
+      name: "&d아기/어른 전환"
+      current: "&7현재: {state}"
+      adult: "어른"
+      baby: "아기"
+    next-page: "&6다음 페이지"
+    prev-page: "&6이전 페이지"
+    badge:
+      name: "&e주민 배지 색상 선택"
+      current: "&7현재: {badge} &7(레벨 {level})"
+      level-1: "&7초보자 (회색)"
+      level-2: "&f견습생 (피부색)"
+      level-3: "&e숙련자 (노란색)"
+      level-4: "&a전문가 (초록색)"
+      level-5: "&b달인 (파란색)"
+    profession:
+      name: "&b직업 변경"
+      current: "&7현재: {value}"
+    type:
+      name: "&a주민 유형 변경"
+      current: "&7현재: {value}"
+  shop:
+    default-name: "&6상인"
+    title: "{name} &7({page}/{pages} 페이지)"
+    select-first: "&7먼저 거래를 선택하세요"
+    previous: "&6« 이전"
+    next: "&6다음 »"
+    required: "&7필요 수량: &f{amount}"
+    missing: "&c수량이 부족합니다!"
+    cost-header: "&e가격:"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&a클릭하여 선택!"
+    click-buy: "&a클릭하여 구매!"
+    not-enough: "&c아이템이 부족합니다!"
+    no-more: "&7더 이상 거래할 아이템이 없습니다"
+    no-more-lore: "&c인벤토리에 수량이 부족합니다"

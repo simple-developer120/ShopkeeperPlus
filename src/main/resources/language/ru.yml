@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: Русский (ru)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "Русский"
+  english-name: "Russian"
+
+general:
+  shopkeeper-not-found: "&cТорговец не найден!"
+  shopdata-not-found: "&cДанные магазина не найдены!"
+  no-permission: "&cУ вас нет прав!"
+  players-only: "&cЭто могут использовать только игроки!"
+
+command:
+  reloaded: "&aShopKeeperPlus успешно перезагружен!"
+  invalid-entity: "&cНеверная сущность: {entity}"
+  unsupported-entity: "&c{type} не поддерживает пользовательские сделки!"
+  not-found: "&cТорговец '{name}' не найден!"
+  no-location: "&cДля этого торговца не найдено местоположение!"
+  teleported: "&aВы телепортированы к торговцу '{name}'."
+  invalid-type: "&cНеверный тип сущности!"
+  cannot-be-shopkeeper: "&cЭта сущность не может быть торговцем!"
+  type-changed: "&aТип изменён на {type}, торговец пересоздан!"
+  moved: "&aТорговец '{name}' перемещён к вам!"
+  renamed: "&aТорговец переименован: {name}"
+  renamed-file: "&7Файл: &f{file}.yml"
+  rename-file-failed: "&eНе удалось переименовать файл - имя применено, yml-файл сохранён."
+  deleted: "&aТорговец '{name}' удалён!"
+  created: "&aТорговец создан!"
+  saved-as: "&7Сохранено как: shopdata/{file}.yml"
+
+help:
+  spawn: "Создать торговца-жителя"
+  type: "Создать торговца с выбранной сущностью"
+  delete: "Удалить торговца"
+  movehere: "Переместить торговца к себе"
+  tp: "Телепортироваться к торговцу"
+  rename: "Переименовать торговца"
+  changetype: "Изменить тип сущности торговца"
+  lang: "Сменить язык плагина"
+  reload: "Перезагрузить плагин"
+
+language:
+  usage: "&eИспользование: &f/shopkeep lang <Auto|Язык>"
+  current: "&7Текущий язык: &f{language} &7({code}, {mode})"
+  mode-auto: "Авто"
+  mode-manual: "Вручную"
+  available: "&7Доступно: &f{list}"
+  set: "&aЯзык изменён на &f{language} &7({code})"
+  auto: "&aЯзык установлен на &fАвто &7(определён: {language})"
+  unknown: "&cНеизвестный язык: &f{input}"
+
+editor:
+  no-permission: "&cУ вас нет прав на редактирование магазина!"
+  rename-prompt: "&aВведите в чат новое имя торговца."
+  rename-hint: "&7Используйте & для цветов. Введите &c{cancel} &7для отмены."
+  cancel-word: "отмена"
+  trades-opened: "&aТорговля открыта!"
+  trades-closed: "&cТорговля закрыта!"
+  profession-changed: "&bПрофессия: {value}"
+  villager-type-changed: "&aТип жителя: {value}"
+  baby-mode: "&dДетский режим!"
+  adult-mode: "&dВзрослый режим!"
+  deleted: "&cТорговец удалён!"
+  page-saved: "&aСтраница {page} сохранена &7(&a+{added} &7новых, &e~{updated} &7обновлено, &c-{removed} &7удалено)"
+  name-cancelled: "&cСмена имени отменена."
+  name-file-failed: "&eИмя применено, но файл не удалось переименовать (конфликт)."
+
+shop:
+  closed: "&cЭтот магазин сейчас закрыт!"
+
+teleport:
+  start: "&eНажмите ПКМ, чтобы телепортировать торговца на блок, на который вы смотрите."
+  start-cancel: "&cНажмите ЛКМ для отмены."
+  no-target: "&cЦелевой блок не найден."
+  done: "&aТорговец телепортирован!"
+  cancelled: "&cТелепортация отменена."
+
+gui:
+  close: "&cЗакрыть"
+  equipment:
+    title: "&8Редактирование экипировки"
+  editor:
+    title: "&8Редактор ShopkeeperPlus &7(Страница {page})"
+    equipment:
+      name: "&eРедактировать экипировку"
+      lore: "&7Нажмите, чтобы изменить предметы"
+    trades-open: "&aТорговля: ОТКРЫТА"
+    trades-closed: "&cТорговля: ЗАКРЫТА"
+    trades-toggle: "&7Нажмите, чтобы переключить статус торговли"
+    teleport: "&aТелепортировать торговца"
+    delete: "&cУдалить торговца"
+    rename:
+      name: "&bСменить название магазина"
+      current: "&7Сейчас: {name}"
+      click: "&eНажмите, чтобы переименовать"
+    baby:
+      name: "&dДетёныш/Взрослый"
+      current: "&7Сейчас: {state}"
+      adult: "Взрослый"
+      baby: "Детёныш"
+    next-page: "&6Следующая страница"
+    prev-page: "&6Предыдущая страница"
+    badge:
+      name: "&eВыбрать цвет значка жителя"
+      current: "&7Сейчас: {badge} &7(Уровень {level})"
+      level-1: "&7Новичок (серый)"
+      level-2: "&fУченик (кожа)"
+      level-3: "&eПодмастерье (жёлтый)"
+      level-4: "&aЭксперт (зелёный)"
+      level-5: "&bМастер (синий)"
+    profession:
+      name: "&bСменить профессию"
+      current: "&7Сейчас: {value}"
+    type:
+      name: "&aСменить тип жителя"
+      current: "&7Сейчас: {value}"
+  shop:
+    default-name: "&6Торговец"
+    title: "{name} &7(Страница {page}/{pages})"
+    select-first: "&7Сначала выберите сделку"
+    previous: "&6« Назад"
+    next: "&6Далее »"
+    required: "&7Требуется: &f{amount}"
+    missing: "&cУ вас недостаточно!"
+    cost-header: "&eЦена:"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&aНажмите, чтобы выбрать!"
+    click-buy: "&aНажмите, чтобы купить!"
+    not-enough: "&cНедостаточно предметов!"
+    no-more: "&7Больше нет предметов для обмена"
+    no-more-lore: "&cНедостаточно в инвентаре"

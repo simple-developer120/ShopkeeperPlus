@@ -1,0 +1,138 @@
+# ShopKeeperPlus language file: 日本語 (ja)
+#
+# - Colors use '&' (e.g. &a = green, &c = red, &7 = gray).
+# - {placeholders} are replaced by the plugin - keep them exactly as they are.
+# - Keep every value inside "double quotes".
+# - Missing keys automatically fall back to English.
+# - To add a new language: copy en.yml to <code>.yml (e.g. fa.yml, it_IT.yml),
+#   translate the values, change meta.name, then run /shopkeep reload.
+
+meta:
+  name: "日本語"
+  english-name: "Japanese"
+
+general:
+  shopkeeper-not-found: "&c商人が見つかりません！"
+  shopdata-not-found: "&cショップデータが見つかりません！"
+  no-permission: "&c権限がありません！"
+  players-only: "&cプレイヤーのみ使用できます！"
+
+command:
+  reloaded: "&aShopKeeperPlus を再読み込みしました！"
+  invalid-entity: "&c無効なエンティティ: {entity}"
+  unsupported-entity: "&c{type} はカスタム取引に対応していません！"
+  not-found: "&c商人 '{name}' が見つかりません！"
+  no-location: "&cこの商人の位置情報が見つかりません！"
+  teleported: "&a商人 '{name}' の元へテレポートしました。"
+  invalid-type: "&c無効なエンティティタイプです！"
+  cannot-be-shopkeeper: "&cこのエンティティは商人にできません！"
+  type-changed: "&aタイプを {type} に変更して再スポーンしました！"
+  moved: "&a商人 '{name}' をあなたの位置に移動しました！"
+  renamed: "&a商人の名前を変更しました: {name}"
+  renamed-file: "&7ファイル: &f{file}.yml"
+  rename-file-failed: "&eファイル名の変更に失敗しました - 名前は適用されましたが、ymlファイルはそのままです。"
+  deleted: "&a商人 '{name}' を削除しました！"
+  created: "&a商人を作成しました！"
+  saved-as: "&7保存先: shopdata/{file}.yml"
+
+help:
+  spawn: "村人の商人をスポーン"
+  type: "指定したエンティティの商人をスポーン"
+  delete: "商人を削除"
+  movehere: "商人を自分の位置へ移動"
+  tp: "商人の元へテレポート"
+  rename: "商人の名前を変更"
+  changetype: "商人のエンティティタイプを変更"
+  lang: "プラグインの言語を変更"
+  reload: "プラグインを再読み込み"
+
+language:
+  usage: "&e使い方: &f/shopkeep lang <Auto|言語>"
+  current: "&7現在の言語: &f{language} &7({code}、{mode})"
+  mode-auto: "自動"
+  mode-manual: "手動"
+  available: "&7利用可能: &f{list}"
+  set: "&a言語を &f{language} &7({code}) に変更しました"
+  auto: "&a言語を &f自動 &7に設定しました (検出: {language})"
+  unknown: "&c不明な言語: &f{input}"
+
+editor:
+  no-permission: "&cショップを編集する権限がありません！"
+  rename-prompt: "&a商人の新しい名前をチャットに入力してください。"
+  rename-hint: "&7色は & で指定できます。&c{cancel} &7と入力するとキャンセルします。"
+  cancel-word: "キャンセル"
+  trades-opened: "&a取引を開放しました！"
+  trades-closed: "&c取引を停止しました！"
+  profession-changed: "&b職業: {value}"
+  villager-type-changed: "&a村人のタイプ: {value}"
+  baby-mode: "&d子供モード！"
+  adult-mode: "&d大人モード！"
+  deleted: "&c商人を削除しました！"
+  page-saved: "&a{page} ページを保存しました &7(&a+{added} &7新規、&e~{updated} &7更新、&c-{removed} &7削除)"
+  name-cancelled: "&c名前の変更をキャンセルしました。"
+  name-file-failed: "&e名前は適用されましたが、ファイル名の変更に失敗しました (競合)。"
+
+shop:
+  closed: "&cこのショップは現在閉店中です！"
+
+teleport:
+  start: "&e右クリックで、見ているブロックへ商人をテレポートします。"
+  start-cancel: "&c左クリックでキャンセル。"
+  no-target: "&cターゲットのブロックが見つかりません。"
+  done: "&a商人をテレポートしました！"
+  cancelled: "&cテレポートをキャンセルしました。"
+
+gui:
+  close: "&c閉じる"
+  equipment:
+    title: "&8装備を編集"
+  editor:
+    title: "&8ShopkeeperPlus エディター &7(ページ {page})"
+    equipment:
+      name: "&e装備を編集"
+      lore: "&7クリックでアイテムを変更"
+    trades-open: "&a取引: 開放中"
+    trades-closed: "&c取引: 停止中"
+    trades-toggle: "&7クリックで取引状態を切り替え"
+    teleport: "&a商人をテレポート"
+    delete: "&c商人を削除"
+    rename:
+      name: "&bショップ名を変更"
+      current: "&7現在: {name}"
+      click: "&eクリックで名前を変更"
+    baby:
+      name: "&d子供/大人を切り替え"
+      current: "&7現在: {state}"
+      adult: "大人"
+      baby: "子供"
+    next-page: "&6次のページ"
+    prev-page: "&6前のページ"
+    badge:
+      name: "&e村人のバッジの色を選択"
+      current: "&7現在: {badge} &7(レベル {level})"
+      level-1: "&7見習い (グレー)"
+      level-2: "&f弟子 (肌色)"
+      level-3: "&e職人 (黄)"
+      level-4: "&a熟練者 (緑)"
+      level-5: "&b達人 (青)"
+    profession:
+      name: "&b職業を変更"
+      current: "&7現在: {value}"
+    type:
+      name: "&a村人のタイプを変更"
+      current: "&7現在: {value}"
+  shop:
+    default-name: "&6商人"
+    title: "{name} &7(ページ {page}/{pages})"
+    select-first: "&7先に取引を選択してください"
+    previous: "&6« 前へ"
+    next: "&6次へ »"
+    required: "&7必要数: &f{amount}"
+    missing: "&c所持数が足りません！"
+    cost-header: "&e価格:"
+    cost-line: "&f{amount}x &e{item} &7({have})"
+    click-select: "&aクリックで選択！"
+    click-buy: "&aクリックで購入！"
+    not-enough: "&cアイテムが足りません！"
+    no-more: "&7取引できるアイテムがもうありません"
+    no-more-lore: "&cインベントリの所持数が不足しています"
