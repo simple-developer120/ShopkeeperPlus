@@ -50,6 +50,7 @@ A highly customizable, fully-featured Shopkeeper plugin for PaperMC. It allows y
 | Command | Description |
 | :--- | :--- |
 | `/shopkeep` | Spawns a default Villager shopkeeper at your location. |
+| `/shopkeep lang <auto-other>` | Change Language|
 | `/shopkeep type <entity>` | Spawns a specific entity shopkeeper (e.g., `wandering_trader`, `zombie_villager`). |
 | `/shopkeep delete <name>` | Deletes the shopkeeper and removes its YAML file. |
 | `/shopkeep movehere <name>` | Teleports the shopkeeper to your current location. |
