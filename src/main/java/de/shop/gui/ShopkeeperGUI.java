@@ -16,24 +16,38 @@ import java.util.*;
 
 public class ShopkeeperGUI {
 
+    // ---- trade list ----
     public static final int SIZE = 27;
-
-    public static final int SLOT_COST1 = 0;
-    public static final int SLOT_COST2 = 1;
-    public static final int SLOT_ARROW = 2;
-    public static final int SLOT_RESULT = 3;
-    public static final int SLOT_PREV = 6;
-    public static final int SLOT_CLOSE = 7;
-    public static final int SLOT_NEXT = 8;
-
-    public static final int TRADES_START = 9;
+    public static final int TRADES_START = 0;
     public static final int TRADES_PER_PAGE = 18;
+    public static final int SLOT_PREV = 21;
+    public static final int SLOT_NEXT = 23;
+
+    // ---- confirm screen (Back | glass | Item1 | glass | Item2 | glass | Buy) ----
+    public static final int CONFIRM_SIZE = 9;
+    public static final int CONFIRM_BACK = 0;
+    public static final int CONFIRM_ITEM1 = 2;
+    public static final int CONFIRM_ITEM2 = 4;
+    public static final int CONFIRM_ARROW = 5;
+    public static final int CONFIRM_BUY = 6;
+
+    public enum BuyResult {
+        /** Nothing happened (not enough items / invalid state). */
+        FAILED,
+        /** Bought, and the player can afford the same trade again: stay on the confirm screen. */
+        SUCCESS_MORE,
+        /** Bought, but the player cannot afford it again: go back to the trade list. */
+        SUCCESS_DONE
+    }
 
     private static final Map<UUID, UUID> viewingShopkeeper = new HashMap<>();
     private static final Map<UUID, Integer> viewingPage = new HashMap<>();
+    /** Global recipe index of the trade shown on the confirm screen (-1 = none). */
     private static final Map<UUID, Integer> selectedTrade = new HashMap<>();
     /** The exact GUI inventory each player is currently looking at (identity-checked in listeners). */
     private static final Map<UUID, Inventory> viewingInventory = new HashMap<>();
+
+    // ------------------------------------------------------------------ trade list
 
     public static void open(Player player, ShopData data, int page) {
         if (page < 0) page = 0;
@@ -41,19 +55,13 @@ public class ShopkeeperGUI {
         int totalPages = Math.max(1, (int) Math.ceil((double) recipes.size() / TRADES_PER_PAGE));
         if (page >= totalPages) page = totalPages - 1;
 
-        // Re-opening (e.g. spammed right-clicks): give back anything held in the previous GUI first.
-        Inventory previous = viewingInventory.get(player.getUniqueId());
-        if (previous != null) returnCostToPlayer(player, previous);
-
         viewingShopkeeper.put(player.getUniqueId(), data.getEntityUuid());
         viewingPage.put(player.getUniqueId(), page);
         selectedTrade.put(player.getUniqueId(), -1);
 
-        String displayName = data.getCustomName() != null && !data.getCustomName().isEmpty() 
-                ? data.getCustomName() 
-                : Lang.tr(player, "gui.shop.default-name");
+        String displayName = shopName(player, data);
 
-        ShopGuiHolder holder = new ShopGuiHolder();
+        ShopGuiHolder holder = new ShopGuiHolder(false);
         Inventory gui = Bukkit.createInventory(holder, SIZE,
                 Lang.tr(player, "gui.shop.title", "name", displayName, "page", page + 1, "pages", totalPages));
         holder.setInventory(gui);
@@ -61,13 +69,7 @@ public class ShopkeeperGUI {
         ItemStack pane = staticItem(Material.GRAY_STAINED_GLASS_PANE, "§7");
         for (int i = 0; i < SIZE; i++) gui.setItem(i, pane.clone());
 
-        gui.setItem(SLOT_COST1, null);
-        gui.setItem(SLOT_COST2, null);
-        gui.setItem(SLOT_ARROW, staticItem(Material.ARROW, "§7→"));
-        gui.setItem(SLOT_RESULT, staticItem(Material.BARRIER, Lang.tr(player, "gui.shop.select-first")));
-
         if (page > 0) gui.setItem(SLOT_PREV, staticItem(Material.SPECTRAL_ARROW, Lang.tr(player, "gui.shop.previous")));
-        gui.setItem(SLOT_CLOSE, staticItem(Material.BARRIER, Lang.tr(player, "gui.close")));
         if (page < totalPages - 1) gui.setItem(SLOT_NEXT, staticItem(Material.ARROW, Lang.tr(player, "gui.shop.next")));
 
         int start = page * TRADES_PER_PAGE;
@@ -83,44 +85,99 @@ public class ShopkeeperGUI {
         player.openInventory(gui);
     }
 
-    public static void refresh(Player player, ShopData data) {
-        Inventory top = player.getOpenInventory().getTopInventory();
-        if (top == null) return;
+    // ------------------------------------------------------------------ confirm screen
 
-        int page = getViewingPage(player);
+    /**
+     * Opens the confirm screen for the recipe with the given global index, but only if the player
+     * currently owns all required items. Otherwise the player gets feedback and stays on the list.
+     */
+    public static void openConfirm(Player player, ShopData data, int globalIndex) {
         List<MerchantRecipe> recipes = data.getRecipes();
-        int start = page * TRADES_PER_PAGE;
+        if (globalIndex < 0 || globalIndex >= recipes.size()) return;
+        MerchantRecipe recipe = recipes.get(globalIndex);
+        if (recipe == null) return;
 
-        for (int i = 0; i < TRADES_PER_PAGE; i++) {
-            int idx = start + i;
-            if (idx >= recipes.size()) break;
-            MerchantRecipe recipe = recipes.get(idx);
-            if (recipe == null) continue;
-            top.setItem(TRADES_START + i, buildTradeDisplay(recipe, player));
+        if (!canAfford(player, recipe.getIngredients())) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+            Lang.send(player, "gui.shop.not-enough");
+            return;
         }
 
-        int sel = getSelectedTrade(player);
-        if (sel >= 0) {
-            int globalIndex = page * TRADES_PER_PAGE + sel;
-            if (globalIndex < recipes.size()) {
-                MerchantRecipe recipe = recipes.get(globalIndex);
-                if (recipe != null) {
-                    boolean allAvailable = true;
-                    for (ItemStack ing : recipe.getIngredients()) {
-                        if (countSimilar(player, ing) < ing.getAmount()) {
-                            allAvailable = false;
-                            break;
-                        }
-                    }
-                    top.setItem(SLOT_RESULT, resultDisplay(player, recipe, allAvailable));
-                }
-            }
-        }
+        viewingShopkeeper.put(player.getUniqueId(), data.getEntityUuid());
+        selectedTrade.put(player.getUniqueId(), globalIndex);
+
+        ShopGuiHolder holder = new ShopGuiHolder(true);
+        Inventory gui = Bukkit.createInventory(holder, CONFIRM_SIZE,
+                Lang.tr(player, "gui.shop.confirm-title", "name", shopName(player, data)));
+        holder.setInventory(gui);
+
+        fillConfirm(player, gui, recipe);
+
+        viewingInventory.put(player.getUniqueId(), gui);
+        player.openInventory(gui);
     }
+
+    private static void fillConfirm(Player player, Inventory gui, MerchantRecipe recipe) {
+        ItemStack glass = staticItem(Material.BLACK_STAINED_GLASS_PANE, "§7");
+        for (int i = 0; i < CONFIRM_SIZE; i++) gui.setItem(i, glass.clone());
+
+        gui.setItem(CONFIRM_BACK, staticItem(Material.BARRIER, Lang.tr(player, "gui.shop.back")));
+
+        List<ItemStack> ingredients = recipe.getIngredients();
+        if (ingredients.size() > 0) gui.setItem(CONFIRM_ITEM1, ingredientDisplay(player, ingredients.get(0)));
+        if (ingredients.size() > 1) gui.setItem(CONFIRM_ITEM2, ingredientDisplay(player, ingredients.get(1)));
+  
+        gui.setItem(CONFIRM_ARROW, staticItem(Material.ARROW, Lang.tr(player, "gui.shop.arrow")));
+
+        gui.setItem(CONFIRM_BUY, resultDisplay(player, recipe, true));
+    }
+
+    public static BuyResult tryBuy(Player player, ShopData data) {
+        Inventory gui = player.getOpenInventory().getTopInventory();
+        if (!isConfirmGui(gui)) return BuyResult.FAILED;
+
+        int idx = getSelectedTrade(player);
+        List<MerchantRecipe> recipes = data.getRecipes();
+        if (idx < 0 || idx >= recipes.size()) return BuyResult.FAILED;
+
+        MerchantRecipe recipe = recipes.get(idx);
+        if (recipe == null) return BuyResult.FAILED;
+        List<ItemStack> ingredients = recipe.getIngredients();
+
+        // Re-check at the moment of purchase: the inventory may have changed since the screen opened.
+        if (!canAfford(player, ingredients)) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+            Lang.send(player, "gui.shop.not-enough");
+            return BuyResult.FAILED;
+        }
+
+        for (ItemStack ing : ingredients) removeItems(player, ing, ing.getAmount());
+
+        Map<Integer, ItemStack> leftover = player.getInventory().addItem(recipe.getResult().clone());
+        for (ItemStack drop : leftover.values()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), drop);
+        }
+
+        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 1f, 1f);
+
+        BuyResult result;
+        if (canAfford(player, ingredients)) {
+            fillConfirm(player, gui, recipe); // refresh "have" counts
+            result = BuyResult.SUCCESS_MORE;
+        } else {
+            result = BuyResult.SUCCESS_DONE;
+        }
+
+        player.updateInventory();
+        return result;
+    }
+
+    // ------------------------------------------------------------------ state
 
     public static UUID getViewingShopkeeper(Player player) { return viewingShopkeeper.get(player.getUniqueId()); }
     public static int getViewingPage(Player player) { return viewingPage.getOrDefault(player.getUniqueId(), 0); }
     public static int getSelectedTrade(Player player) { return selectedTrade.getOrDefault(player.getUniqueId(), -1); }
+
     public static void clearViewing(Player player) {
         viewingShopkeeper.remove(player.getUniqueId());
         viewingPage.remove(player.getUniqueId());
@@ -128,198 +185,64 @@ public class ShopkeeperGUI {
         viewingInventory.remove(player.getUniqueId());
     }
 
-    /** True for ANY shop GUI inventory, regardless of tracked player state. */
+    /** True for ANY shop GUI inventory (list or confirm), regardless of tracked player state. */
     public static boolean isShopGui(Inventory inv) {
         return inv != null && inv.getHolder() instanceof ShopGuiHolder;
     }
 
-    /** True only if {@code inv} is the very shop GUI instance this player has open. */
-    public static boolean isShopInventory(Player player, Inventory inv) {
-        if (inv == null) return false;
-        return viewingInventory.get(player.getUniqueId()) == inv;
+    /** True for the buy-confirmation screen. */
+    public static boolean isConfirmGui(Inventory inv) {
+        return inv != null && inv.getHolder() instanceof ShopGuiHolder h && h.isConfirm();
     }
 
-    /** Called when a player leaves: gives escrowed cost items back and drops all state. */
+    /** True only if {@code inv} is the very shop GUI instance this player currently has open. */
+    public static boolean isShopInventory(Player player, Inventory inv) {
+        if (inv == null) return false;
+        Inventory tracked = viewingInventory.get(player.getUniqueId());
+        return tracked != null && (tracked == inv || tracked.equals(inv));
+    }
+
+    /** Called when a player leaves: nothing is held in the GUI any more, just drop the state. */
     public static void releaseOnQuit(Player player) {
-        Inventory gui = viewingInventory.get(player.getUniqueId());
-        if (gui != null) returnCostToPlayer(player, gui);
         clearViewing(player);
     }
 
-    /** Closes every open shop GUI (items are returned by the close handler). Used on disable/reload. */
+    /** Closes every open shop GUI. Used on disable/reload. */
     public static void closeAll() {
         for (Player p : new ArrayList<>(Bukkit.getOnlinePlayers())) {
-            Inventory gui = viewingInventory.get(p.getUniqueId());
-            if (gui == null) continue;
-            returnCostToPlayer(p, gui);
+            if (!viewingInventory.containsKey(p.getUniqueId())) continue;
             clearViewing(p);
             p.closeInventory();
         }
     }
 
-    public static void selectTrade(Player player, ShopData data, int tradeIndex) {
-        Inventory gui = player.getOpenInventory().getTopInventory();
-        if (!isShopGui(gui)) return;
+    // ------------------------------------------------------------------ item helpers
 
-        returnCostToPlayer(player, gui);
+    private static String shopName(Player player, ShopData data) {
+        return data.getCustomName() != null && !data.getCustomName().isEmpty()
+                ? data.getCustomName()
+                : Lang.tr(player, "gui.shop.default-name");
+    }
 
-        int page = getViewingPage(player);
-        int globalIndex = page * TRADES_PER_PAGE + tradeIndex;
-        List<MerchantRecipe> recipes = data.getRecipes();
-        if (globalIndex >= recipes.size()) return;
+    /** True if the player owns every ingredient (correctly handles two ingredients of the same type). */
+    public static boolean canAfford(Player player, List<ItemStack> ingredients) {
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        int[] left = new int[contents.length];
+        for (int i = 0; i < contents.length; i++) {
+            left[i] = contents[i] == null ? 0 : contents[i].getAmount();
+        }
 
-        MerchantRecipe recipe = recipes.get(globalIndex);
-        if (recipe == null) return;
-
-        selectedTrade.put(player.getUniqueId(), tradeIndex);
-
-        List<ItemStack> ingredients = recipe.getIngredients();
-        int[] slots = {SLOT_COST1, SLOT_COST2};
-
-        boolean allAvailable = true;
         for (ItemStack ing : ingredients) {
-            if (countSimilar(player, ing) < ing.getAmount()) {
-                allAvailable = false;
-                break;
+            int remaining = ing.getAmount();
+            for (int i = 0; i < contents.length && remaining > 0; i++) {
+                if (left[i] <= 0 || contents[i] == null || !contents[i].isSimilar(ing)) continue;
+                int take = Math.min(left[i], remaining);
+                left[i] -= take;
+                remaining -= take;
             }
-        }
-
-        if (allAvailable) {
-            for (int i = 0; i < ingredients.size() && i < slots.length; i++) {
-                ItemStack ing = ingredients.get(i);
-                removeItems(player, ing, ing.getAmount());
-                gui.setItem(slots[i], ing.clone());
-            }
-        } else {
-            for (int i = 0; i < ingredients.size() && i < slots.length; i++) {
-                ItemStack ing = ingredients.get(i);
-                ItemStack display = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-                ItemMeta meta = display.getItemMeta();
-                if (meta != null) {
-                    meta.setDisplayName("§c" + pretty(ing));
-                    List<String> lore = new ArrayList<>();
-                    lore.add(Lang.tr(player, "gui.shop.required", "amount", ing.getAmount()));
-                    lore.add(Lang.tr(player, "gui.shop.missing"));
-                    meta.setLore(lore);
-                    display.setItemMeta(meta);
-                }
-                gui.setItem(slots[i], GuiItemUtil.mark(display));
-            }
-        }
-
-        gui.setItem(SLOT_RESULT, resultDisplay(player, recipe, allAvailable));
-
-        player.updateInventory();
-    }
-
-    public static boolean tryBuy(Player player, ShopData data) {
-        Inventory gui = player.getOpenInventory().getTopInventory();
-        if (!isShopGui(gui)) return false;
-
-        int sel = getSelectedTrade(player);
-        if (sel < 0) return false;
-
-        int page = getViewingPage(player);
-        int globalIndex = page * TRADES_PER_PAGE + sel;
-        List<MerchantRecipe> recipes = data.getRecipes();
-        if (globalIndex >= recipes.size()) return false;
-
-        MerchantRecipe recipe = recipes.get(globalIndex);
-        List<ItemStack> ingredients = recipe.getIngredients();
-
-        ItemStack cost1 = gui.getItem(SLOT_COST1);
-        ItemStack cost2 = gui.getItem(SLOT_COST2);
-
-        if (!matchesIngredients(ingredients, cost1, cost2)) {
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
-            return false;
-        }
-
-        gui.setItem(SLOT_COST1, null);
-        gui.setItem(SLOT_COST2, null);
-
-        ItemStack result = recipe.getResult().clone();
-        Map<Integer, ItemStack> leftover = player.getInventory().addItem(result);
-        for (ItemStack drop : leftover.values()) {
-            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-        }
-
-        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 1f, 1f);
-
-        boolean canRefill = true;
-        for (ItemStack ing : ingredients) {
-            if (countSimilar(player, ing) < ing.getAmount()) {
-                canRefill = false;
-                break;
-            }
-        }
-
-        if (canRefill) {
-            int[] slots = {SLOT_COST1, SLOT_COST2};
-            for (int i = 0; i < ingredients.size() && i < slots.length; i++) {
-                ItemStack ing = ingredients.get(i);
-                removeItems(player, ing, ing.getAmount());
-                gui.setItem(slots[i], ing.clone());
-            }
-
-            gui.setItem(SLOT_RESULT, resultDisplay(player, recipe, true));
-        } else {
-            selectedTrade.put(player.getUniqueId(), -1);
-            gui.setItem(SLOT_RESULT, staticItem(Material.BARRIER, Lang.tr(player, "gui.shop.no-more"), Lang.tr(player, "gui.shop.no-more-lore")));
-        }
-
-        player.updateInventory();
-        Bukkit.getScheduler().runTask(Bukkit.getPluginManager().getPlugin("ShopKeeperPlus"), player::updateInventory);
-        return true;
-    }
-
-    public static void returnCostToPlayer(Player player, Inventory gui) {
-        if (gui == null) return;
-
-        for (int slot : new int[]{SLOT_COST1, SLOT_COST2}) {
-            ItemStack item = gui.getItem(slot);
-            if (item != null && !item.getType().isAir()) {
-                // Display-only placeholders (tagged) are simply discarded, real items are returned.
-                if (GuiItemUtil.isGuiItem(item)) {
-                    gui.setItem(slot, null);
-                    continue;
-                }
-                Map<Integer, ItemStack> leftover = player.getInventory().addItem(item.clone());
-                for (ItemStack drop : leftover.values()) {
-                    player.getWorld().dropItemNaturally(player.getLocation(), drop);
-                }
-                gui.setItem(slot, null);
-            }
-        }
-        player.updateInventory();
-    }
-
-    private static boolean matchesIngredients(List<ItemStack> ingredients, ItemStack cost1, ItemStack cost2) {
-        List<ItemStack> placed = new ArrayList<>();
-        if (cost1 != null && !cost1.getType().isAir()) placed.add(cost1);
-        if (cost2 != null && !cost2.getType().isAir()) placed.add(cost2);
-
-        if (placed.size() != ingredients.size()) return false;
-
-        for (int i = 0; i < placed.size(); i++) {
-            if (!isStrictlyEqual(placed.get(i), ingredients.get(i))) return false;
+            if (remaining > 0) return false;
         }
         return true;
-    }
-
-    private static boolean isStrictlyEqual(ItemStack a, ItemStack b) {
-        if (a == null || b == null) return false;
-        if (a.getType() != b.getType()) return false;
-        if (a.getAmount() != b.getAmount()) return false;
-
-        ItemStack a1 = a.clone(); a1.setAmount(1);
-        ItemStack b1 = b.clone(); b1.setAmount(1);
-
-        try {
-            return Arrays.equals(a1.serializeAsBytes(), b1.serializeAsBytes());
-        } catch (Throwable t) {
-            return a1.isSimilar(b1);
-        }
     }
 
     public static ItemStack buildTradeDisplay(MerchantRecipe recipe, Player player) {
@@ -345,6 +268,23 @@ public class ShopkeeperGUI {
         lore.add(canBuy ? Lang.tr(player, "gui.shop.click-select") : Lang.tr(player, "gui.shop.not-enough"));
         meta.setLore(lore);
         display.setItemMeta(meta);
+        return GuiItemUtil.mark(display);
+    }
+
+    private static ItemStack ingredientDisplay(Player player, ItemStack ing) {
+        ItemStack display = ing.clone();
+        ItemMeta meta = display.getItemMeta();
+        if (meta != null) {
+            int have = countSimilar(player, ing);
+            boolean ok = have >= ing.getAmount();
+            List<String> lore = new ArrayList<>();
+            if (meta.hasLore()) lore.addAll(meta.getLore());
+            lore.add("");
+            lore.add((ok ? "§a✔ " : "§c✘ ")
+                    + Lang.tr(player, "gui.shop.cost-line", "amount", ing.getAmount(), "item", pretty(ing), "have", have));
+            meta.setLore(lore);
+            display.setItemMeta(meta);
+        }
         return GuiItemUtil.mark(display);
     }
 
