@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh_CN.md) | [繁體中文](README.zh_TW.md) | [Русский](README.ru.md) | [Deutsch](README.de.md)
 
-A highly customizable, fully featured shopkeeper plugin for PaperMC. It lets you create custom entities (Villagers, Wandering Traders, Zombie Villagers, Others) with completely custom trades, equipment and behaviors, without being limited by the vanilla Minecraft merchant system. Everything the plugin shows to players is **translated into 11 languages** and automatically adapts to each player's language.
+A highly customizable, fully featured shopkeeper plugin for PaperMC. It lets you create custom entities (Villagers, Wandering Traders, Zombie Villagers) with completely custom trades, equipment and behaviors, without being limited by the vanilla Minecraft merchant system. Everything the plugin shows to players is **translated into 11 languages** and automatically adapts to each player's language.
 
 ## Compatibility
 
@@ -27,7 +27,7 @@ A highly customizable, fully featured shopkeeper plugin for PaperMC. It lets you
 ### 2. Advanced Trade Editor GUI
 *   Open the editor with **Shift + Right-Click** on a shopkeeper.
 *   **9 trades per page**, up to **20 pages** (180 custom trades per shop).
-*   **Vertical layout:** Result (top), Cost 1 (middle), Cost 2 (bottom).
+*   **Vertical layout:** Result (top), Cost 2 (middle, optional), Cost 1 (bottom).
 *   **DataComponent protection:** items are saved and strictly compared using Base64 byte serialization. Items with mismatched NBT/DataComponents (e.g. different lore or enchantments) are rejected.
 *   **No item glitching:** empty slots are handled correctly, so items never "jump" to other slots.
 
@@ -127,7 +127,7 @@ Rules for translators:
 2. Type `/shopkeep` (or `/shopkeep type <entity>`).
 3. **Shift + Right-Click** the shopkeeper to open the Editor.
 4. Place the desired **Result** in the top slot.
-5. Place the required **Cost 1** (middle) and **Cost 2** (bottom) items.
+5. Place the required **Cost 1** (bottom) and optional **Cost 2** (middle) items.
 6. Close the GUI to save the trade.
 7. Use the **Next Page** arrow to add more trades.
 

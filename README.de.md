@@ -27,7 +27,7 @@ Ein hochgradig anpassbares, voll ausgestattetes Händler-Plugin für PaperMC. Da
 ### 2. Erweiterter Angebots-Editor (GUI)
 *   Öffne den Editor mit **Shift + Rechtsklick** auf einen Händler.
 *   **9 Angebote pro Seite**, bis zu **20 Seiten** (180 eigene Angebote pro Shop).
-*   **Vertikales Layout:** Ergebnis (oben), Preis 1 (Mitte), Preis 2 (unten).
+*   **Vertikales Layout:** Ergebnis (oben), Preis 2 (Mitte, optional), Preis 1 (unten).
 *   **DataComponent-Schutz:** Gegenstände werden per Base64-Byte-Serialisierung gespeichert und streng verglichen. Gegenstände mit abweichenden NBT-/DataComponent-Daten (z. B. anderer Beschreibung oder anderen Verzauberungen) werden abgelehnt.
 *   **Kein Item-Glitching:** Leere Slots werden korrekt behandelt, Gegenstände „springen“ nicht in andere Slots.
 
@@ -127,7 +127,7 @@ Regeln für Übersetzer:
 2. Gib `/shopkeep` ein (oder `/shopkeep type <entity>`).
 3. **Shift + Rechtsklick** auf den Händler öffnet den Editor.
 4. Lege das gewünschte **Ergebnis** in den oberen Slot.
-5. Lege die benötigten Gegenstände für **Preis 1** (Mitte) und **Preis 2** (unten) hinein.
+5. Lege die benötigten Gegenstände für **Preis 1** (unten) und optional **Preis 2** (Mitte) hinein.
 6. Schließe das GUI, um das Angebot zu speichern.
 7. Nutze den Pfeil **Nächste Seite**, um weitere Angebote hinzuzufügen.
 
