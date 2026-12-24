@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh_CN.md) | [繁體中文](README.zh_TW.md) | [Русский](README.ru.md) | [Deutsch](README.de.md)
 
-A highly customizable, fully featured shopkeeper plugin for PaperMC. It lets you create custom entities (Villagers, Wandering Traders, Zombie Villagers) with completely custom trades, equipment and behaviors, without being limited by the vanilla Minecraft merchant system. Everything the plugin shows to players is **translated into 11 languages** and automatically adapts to each player's language.
+A highly customizable, fully featured shopkeeper plugin for PaperMC. It lets you create custom entities (Villagers, Wandering Traders, Zombie Villagers, Others) with completely custom trades, equipment and behaviors, without being limited by the vanilla Minecraft merchant system. Everything the plugin shows to players is **translated into 11 languages** and automatically adapts to each player's language.
 
 ## Compatibility
 
