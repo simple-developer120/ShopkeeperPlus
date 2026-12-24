@@ -65,47 +65,66 @@ public class ShopkeeperGUIListener implements Listener {
 
         // From here on: click inside the shop GUI itself. Nothing may be taken or placed.
         event.setCancelled(true);
-        int slot = event.getRawSlot();
-
-        if (slot == ShopkeeperGUI.SLOT_COST1 || slot == ShopkeeperGUI.SLOT_COST2) return;
+        if (!ShopkeeperGUI.isShopInventory(player, top)) return; // stale / replaced GUI
 
         UUID skUuid = ShopkeeperGUI.getViewingShopkeeper(player);
         ShopData data = skUuid == null ? null : plugin.getShopDataManager().getByEntity(skUuid);
         if (data == null) { player.closeInventory(); return; }
 
-        if (slot == ShopkeeperGUI.SLOT_CLOSE) {
-            ShopkeeperGUI.returnCostToPlayer(player, top);
-            player.closeInventory();
-            return;
+        int slot = event.getRawSlot();
+        if (ShopkeeperGUI.isConfirmGui(top)) {
+            handleConfirmClick(player, data, top, slot);
+        } else {
+            handleListClick(player, data, top, slot);
         }
+    }
+
+    private void handleListClick(Player player, ShopData data, Inventory top, int slot) {
+        int page = ShopkeeperGUI.getViewingPage(player);
 
         if (slot == ShopkeeperGUI.SLOT_PREV) {
-            ShopkeeperGUI.returnCostToPlayer(player, top);
-            int page = ShopkeeperGUI.getViewingPage(player);
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (player.isOnline()) ShopkeeperGUI.open(player, data, Math.max(0, page - 1));
-            });
+            later(player, top, () -> ShopkeeperGUI.open(player, data, Math.max(0, page - 1)));
             return;
         }
 
         if (slot == ShopkeeperGUI.SLOT_NEXT) {
-            ShopkeeperGUI.returnCostToPlayer(player, top);
-            int page = ShopkeeperGUI.getViewingPage(player);
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (player.isOnline()) ShopkeeperGUI.open(player, data, page + 1);
-            });
-            return;
-        }
-
-        if (slot == ShopkeeperGUI.SLOT_RESULT) {
-            ShopkeeperGUI.tryBuy(player, data);
+            later(player, top, () -> ShopkeeperGUI.open(player, data, page + 1));
             return;
         }
 
         if (slot >= ShopkeeperGUI.TRADES_START
                 && slot < ShopkeeperGUI.TRADES_START + ShopkeeperGUI.TRADES_PER_PAGE) {
-            ShopkeeperGUI.selectTrade(player, data, slot - ShopkeeperGUI.TRADES_START);
+            int globalIndex = page * ShopkeeperGUI.TRADES_PER_PAGE + (slot - ShopkeeperGUI.TRADES_START);
+            // Only opens the confirm screen if the player owns all required items.
+            later(player, top, () -> ShopkeeperGUI.openConfirm(player, data, globalIndex));
         }
+    }
+
+    private void handleConfirmClick(Player player, ShopData data, Inventory top, int slot) {
+        if (slot == ShopkeeperGUI.CONFIRM_BACK) {
+            later(player, top, () -> ShopkeeperGUI.open(player, data, ShopkeeperGUI.getViewingPage(player)));
+            return;
+        }
+
+        if (slot == ShopkeeperGUI.CONFIRM_BUY) {
+            ShopkeeperGUI.BuyResult result = ShopkeeperGUI.tryBuy(player, data);
+            if (result == ShopkeeperGUI.BuyResult.SUCCESS_DONE) {
+                // Can't afford another one: return to the trade list.
+                later(player, top, () -> ShopkeeperGUI.open(player, data, ShopkeeperGUI.getViewingPage(player)));
+            }
+        }
+    }
+
+    /**
+     * Runs {@code action} next tick (never swap inventories inside a click event), but only if the
+     * player still has that same GUI open: spam-clicking or closing in between must not re-trigger it.
+     */
+    private void later(Player player, Inventory fromGui, Runnable action) {
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) return;
+            if (!ShopkeeperGUI.isShopInventory(player, fromGui)) return;
+            action.run();
+        });
     }
 
     /** Dragging the cursor over GUI slots would place/replace items inside the shop GUI. */
@@ -143,9 +162,8 @@ public class ShopkeeperGUIListener implements Listener {
         Inventory inv = event.getInventory();
         if (!ShopkeeperGUI.isShopGui(inv)) return;
 
-        // Always hand escrowed items back (idempotent), even for a GUI that was already replaced.
-        ShopkeeperGUI.returnCostToPlayer(player, inv);
-        // Only drop player state if this was the GUI currently tracked for them.
+        // Only drop player state if this was the GUI currently tracked for them
+        // (a replaced GUI, e.g. list -> confirm, must not wipe the new one's state).
         if (ShopkeeperGUI.isShopInventory(player, inv)) ShopkeeperGUI.clearViewing(player);
     }
 

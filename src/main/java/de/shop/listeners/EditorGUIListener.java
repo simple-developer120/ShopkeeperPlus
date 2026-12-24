@@ -29,9 +29,13 @@ public class EditorGUIListener implements Listener {
     public static final int MAX_PAGES = 20;
     public static final int EDITABLE_MAX_SLOT = 26;
 
+    // Editor layout (one trade per column):
+    //   row 1 (slots 0-8)   = received item
+    //   row 2 (slots 9-17)  = second required item (optional)
+    //   row 3 (slots 18-26) = first required item
     public static int getResultSlot(int col) { return col; }
-    public static int getCost1Slot(int col)  { return 9 + col; }
-    public static int getCost2Slot(int col)  { return 18 + col; }
+    public static int getCost1Slot(int col)  { return 18 + col; }
+    public static int getCost2Slot(int col)  { return 9 + col; }
         
     public static final int SLOT_CLOSE_TRADE = 36;
     public static final int SLOT_PREV_PAGE   = 27;
@@ -338,6 +342,8 @@ public class EditorGUIListener implements Listener {
                 recipe.addIngredient(cost1.clone());
             } 
             else {
+                // Only the optional second slot was filled. A trade needs a first ingredient,
+                // so it is stored as the first (and only) ingredient.
                 recipe.addIngredient(cost2.clone());
             }
 
