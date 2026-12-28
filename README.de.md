@@ -1,8 +1,10 @@
 # ShopKeeperPlus
 
-[English](README.md) | [简体中文](README.zh_CN.md) | [繁體中文](README.zh_TW.md) | [Русский](README.ru.md) | **Deutsch**
+[English](README.md) | [简体中文](README.zh_CN.md) | [繁體中文](README.zh_TW.md) | [Русский](README.ru.md) | **Deutsch** | [Español](README.es.md) | [Français](README.fr.md) | [Português (Brasil)](README.pt_BR.md) | [Türkçe](README.tr.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-Ein hochgradig anpassbares, voll ausgestattetes Händler-Plugin für PaperMC. Damit erstellst du eigene Entitäten (Dorfbewohner, Wandernde Händler, Zombie-Dorfbewohner) mit völlig freien Angeboten, Ausrüstung und Verhaltensweisen, ohne an die Beschränkungen des Vanilla-Händlersystems gebunden zu sein. Alles, was das Plugin den Spielern anzeigt, ist in **11 Sprachen** übersetzt und passt sich automatisch der Sprache jedes Spielers an.
+**Mach jeden Mob zu einem vollständig anpassbaren Shop.** Dorfbewohner, Fahrende Händler, Zombie-Dorfbewohner, Zombies, Creeper, Kühe, Eisengolems, Schweine ... jeder lebende Mob, den man spawnen kann, kann deine Items verkaufen. Jeder Shopkeeper hat eigene, unbegrenzte Angebote, Ausrüstung, Namen und Aussehen und ist nicht an das Vanilla-Händlersystem gebunden. Alles, was Spieler sehen, ist in **11 Sprachen übersetzt** und passt sich der Client-Sprache jedes Spielers an.
+
+**[Auf Modrinth herunterladen](https://modrinth.com/plugin/shopkeeperplus)**: Danke an alle für fast 2000 Downloads im ersten Monat!
 
 ## Kompatibilität
 
@@ -14,43 +16,62 @@ Ein hochgradig anpassbares, voll ausgestattetes Händler-Plugin für PaperMC. Da
 
 ## Funktionen
 
-### 1. Händler aus eigenen Entitäten
-*   Erzeuge **Dorfbewohner**, **Wandernde Händler** oder **Zombie-Dorfbewohner** als Händler.
-*   **Baby-Unterstützung:** Anders als in Vanilla-Minecraft können auch Babys handeln!
-*   **Abzeichenfarbe:** Ändere die Abzeichenfarbe des Dorfbewohners (Stufe 1-5) unabhängig von seinem Beruf.
-*   **Beruf & Biom:** Ändere Beruf und Biom (Dorfbewohner-Typ) des Dorfbewohners.
-*   **Ausrüstungseditor:** Gib deinem Händler eigene Rüstung, Waffen oder Gegenstände für Kopf, Brust, Beine, Füße sowie Haupt- und Nebenhand.
-*   **Eigene Namen:** Benenne den Händler mit Farbcodes (`&`) um. Der Name ist standardmäßig verborgen und erscheint, wenn du mit der Maus darüber fährst oder ihn ansiehst.
-*   **Blick auf Spieler:** Der Händler dreht seinen Kopf flüssig zu Spielern in der Nähe (Spieler im Vanish-Modus werden ignoriert).
-*   **WorldGuard-Umgehung:** Händler lassen sich auch in Regionen mit `mob-spawning: deny` erfolgreich erzeugen.
+### 1. Shops aus jedem Mob
+*   **Jeder lebende Mob kann Shopkeeper sein:** `/shopkeep type <entity>` akzeptiert jede spawnbare lebende Entität (z. B. `villager`, `wandering_trader`, `zombie_villager`, `zombie`, `creeper`, `cow`, `iron_golem`, `pig`, `skeleton`).
+*   **Mob jederzeit wechseln:** `/shopkeep changetype <name> <type>` tauscht den Mob aus, behält aber alle Angebote, die Ausrüstung und die Einstellungen.
+*   **Sichere Shopkeeper:** KI deaktiviert, unverwundbar, still, keine Kollision, keine Drops, und sie despawnen nie.
+*   **Baby-Modus für jeden Mob, der eine Babyform hat:** Anders als in Vanilla-Minecraft können Babys handeln!
+*   **Extras für Dorfbewohner:** Abzeichenfarbe (Stufe 1-5), Beruf und Biom (Dorfbewohner-Typ) ändern. Zombie-Dorfbewohner können den Beruf wechseln.
+*   **Ausrüstungs-Editor:** Gib jedem Shopkeeper Rüstung, Waffen oder Items in den Slots Kopf, Brust, Beine, Füße, Haupthand und Nebenhand.
+*   **Eigene Namen:** Shopkeeper mit Farbcodes (`&`) umbenennen. Der Name bleibt versteckt, bis man den Shopkeeper ansieht.
+*   **Blick zum Spieler:** Shopkeeper drehen sich sanft zum nächsten Spieler im Umkreis von 8 Blöcken (Spieler im Vanish oder unsichtbare Spieler werden ignoriert).
+*   **WorldGuard-freundlich:** Shopkeeper spawnen auch in Regionen mit `mob-spawning: deny`.
 
-### 2. Erweiterter Angebots-Editor (GUI)
-*   Öffne den Editor mit **Shift + Rechtsklick** auf einen Händler.
+### 2. Erweiterter Angebots-Editor
+*   Öffne den Editor mit **Shift + Rechtsklick** auf einen Shopkeeper.
 *   **9 Angebote pro Seite**, bis zu **20 Seiten** (180 eigene Angebote pro Shop).
-*   **Vertikales Layout:** Ergebnis (oben), Preis 2 (Mitte, optional), Preis 1 (unten).
-*   **DataComponent-Schutz:** Gegenstände werden per Base64-Byte-Serialisierung gespeichert und streng verglichen. Gegenstände mit abweichenden NBT-/DataComponent-Daten (z. B. anderer Beschreibung oder anderen Verzauberungen) werden abgelehnt.
-*   **Kein Item-Glitching:** Leere Slots werden korrekt behandelt, Gegenstände „springen“ nicht in andere Slots.
+*   **Einfaches vertikales Layout**, ein Angebot pro Spalte:
 
-### 3. Eigenes Shop-GUI
-*   Ein selbst gebautes GUI, das die Vanilla-Händleroberfläche nachbildet, aber nicht an deren Einschränkungen gebunden ist.
-*   **Auto-Befüllen:** Ein Klick auf ein Angebot verschiebt die benötigten Gegenstände automatisch aus deinem Inventar in die Preis-Slots.
-*   **Schnelles Handeln:** Nach dem Kauf werden die Preis-Slots sofort aus deinem Inventar nachgefüllt, sodass du schnell hintereinander kaufen kannst.
-*   **Duplikationsschutz:** Hast du nicht genug Gegenstände, wird eine graue Glasscheibe als Vorschau angezeigt und der Handel blockiert.
-*   **Strikter Handel:** Ein Handel wird abgebrochen, wenn die abgegebenen Gegenstände nicht exakt den geforderten DataComponents entsprechen.
+    | Editor-Reihe | Slots | Item |
+    | :--- | :--- | :--- |
+    | Obere Reihe | 0-8 | **Erhaltenes Item** (was der Spieler bekommt) |
+    | Mittlere Reihe | 9-17 | **Zweites benötigtes Item** (optional) |
+    | Untere Reihe | 18-26 | **Erstes benötigtes Item** |
 
-### 4. Mehrsprachigkeit
+*   Items „springen" beim Speichern nie in einen anderen Slot. Angebote werden beim Schließen des Editors oder beim Seitenwechsel gespeichert.
+*   **Exakter Item-Vergleich:** Items werden als vollständige Base64-Daten gespeichert und verglichen. Lore, Verzauberungen, Namen und alle anderen Datenkomponenten müssen exakt übereinstimmen.
+*   **Editor-Buttons:** Ausrüstung, Umbenennen, Offen/Geschlossen-Schalter (grünes/rotes Banner), Shopkeeper verschieben, Löschen, Baby-Modus und die Dorfbewohner-Optionen.
+
+### 3. Eigene Shop-GUI
+*   Eine selbst gebaute GUI ohne die Grenzen des Vanilla-Händlerbildschirms: **unbegrenzte Nutzungen** für jedes Angebot.
+*   **Angebotsliste:** bis zu 18 Angebote pro Seite mit Buttons für vorherige/nächste Seite.
+*   **Bestätigungsbildschirm:** Klicke auf ein Angebot, das du dir leisten kannst, um einen kleinen Bildschirm mit dem Namen des Shopkeepers als Titel zu öffnen:
+
+    `Zurück | Glas | Item 1 | Glas | Item 2 | Pfeil | Kaufen`
+
+    Er zeigt die benötigten Items und wie viele du besitzt. Klicke auf **Kaufen**, um zu kaufen. Kannst du dir dasselbe Angebot noch einmal leisten, bleibst du auf dem Bildschirm und kannst wiederholt kaufen. Sonst kehrst du zur Angebotsliste zurück.
+*   Fehlen dir benötigte Items, sagt der Shopkeeper „Nein" und der Bestätigungsbildschirm öffnet sich nicht.
+*   **Nichts wird in der GUI festgehalten.** Deine Items werden erst genommen, wenn du auf Kaufen klickst, und dein Inventar wird direkt vor Abschluss des Handels erneut geprüft.
+
+### 4. Exploit-Schutz
+*   **Items aus der Shop-GUI können nicht herausgenommen werden**, mit keinem Klicktyp: Shift-Klick, Ziehen, Doppelklick, Zahlentasten, Kreativ-Mittelklick und Kreativ-Inventarpakete.
+*   **Geschützt gegen Spam-Klicks** und „Fast Use"-Cheats: Wiederholtes Öffnen des Shops kann die GUI nicht entsperren.
+*   Reine GUI-Items sind markiert und werden **automatisch entfernt**, falls sie je in einem Inventar, auf dem Boden oder auf dem Cursor landen. Das bereinigt auch Items, die in älteren Versionen entkommen sind.
+*   Die Editor- und Ausrüstungs-GUIs sind gegen dieselben Tricks geschützt.
+
+### 5. Mehrsprachigkeit
 *   **11 Sprachen** sind enthalten: Englisch, Vereinfachtes Chinesisch, Traditionelles Chinesisch, Russisch, Deutsch, Spanisch, Französisch, Brasilianisches Portugiesisch, Türkisch, Japanisch und Koreanisch.
-*   **Auto-Modus (Standard):** Jeder Spieler sieht das Plugin automatisch in seiner Minecraft-Client-Sprache. Die Konsole nutzt die Systemsprache des Servers. Nicht unterstützte Sprachen fallen auf Englisch zurück.
-*   **Manueller Modus:** Jeder Spieler kann mit `/shopkeep lang <Code>` eine Sprache wählen und mit `/shopkeep lang auto` zur automatischen Erkennung zurückkehren. Die Auswahl bleibt über Neustarts hinweg erhalten.
-*   **Alles ist übersetzt:** Chatnachrichten, GUI-Titel, Namen und Beschreibungen von Schaltflächen, die Befehlshilfe und das Wort zum Abbrechen einer Umbenennung.
-*   **Leicht erweiterbar:** Die Übersetzungsdateien sind einfache YAML-Dateien in `plugins/ShopKeeperPlus/language/`. Du kannst sie bearbeiten oder eigene Sprachen hinzufügen, ohne den Code anzufassen (siehe Abschnitt „Sprachen“).
+*   **Auto-Modus (Standard):** Jeder Spieler sieht das Plugin in der Sprache seines Minecraft-Clients. Die Konsole nutzt die Systemsprache des Servers. Nicht unterstützte Sprachen fallen auf Englisch zurück.
+*   **Manueller Modus:** Spieler wählen mit `/shopkeep lang <code>` eine Sprache und kehren mit `/shopkeep lang auto` zur automatischen Erkennung zurück. Die Wahl bleibt über Neustarts hinweg erhalten.
+*   **Alles ist übersetzt:** Chatnachrichten, GUI-Titel, Button-Namen und Lore, Befehlshilfe und das Wort zum Abbrechen einer Umbenennung.
+*   **Leicht erweiterbar:** Die Übersetzungsdateien sind einfache YAML-Dateien in `plugins/ShopKeeperPlus/language/`. Bearbeite sie oder füge eine eigene Sprache hinzu, ohne Code anzufassen (siehe [Sprachen](#sprachen)).
 
-### 5. Daten & Schutz
-*   **YAML-Speicherung:** Jeder Händler wird in `plugins/ShopKeeperPlus/shopdata/<zufälliger_name>.yml` gespeichert.
-*   **Automatisches Respawnen:** Händler erscheinen nach einem Serverneustart oder Plugin-Reload automatisch wieder an ihren gespeicherten Orten.
-*   **Waisen-Bereinigung:** Geisterentitäten werden beim Laden von Chunks automatisch entfernt.
-*   **Unverwundbarkeit:** Händler sind immun gegen jeden Schaden (Feuer, Explosionen, `/kill`, `/killall`) und lassen sich nicht schieben.
-*   **Geöffnet/Geschlossen-Status:** Deaktiviere den Handel einzelner Händler vorübergehend über den Schalter im Editor (grünes/rotes Banner).
+### 6. Daten & Zuverlässigkeit
+*   **YAML-Speicherung:** Jeder Shopkeeper wird in `plugins/ShopKeeperPlus/shopdata/<zufälliger_name>.yml` gespeichert.
+*   **Auto-Respawn:** Fehlende Shopkeeper werden nach einem Neustart oder Plugin-Reload an ihren gespeicherten Positionen neu gespawnt (und alle 30 Sekunden geprüft).
+*   **Waisen-Bereinigung:** Übrig gebliebene doppelte Entitäten werden beim Laden von Chunks automatisch entfernt.
+*   **Offen/Geschlossen-Status:** Deaktiviere Angebote eines Shopkeepers vorübergehend mit dem Banner im Editor.
+*   **Anonyme Statistiken:** Das Plugin nutzt [bStats](https://bstats.org/plugin/bukkit/ShopKeeperPlus/36260). Es werden keine personenbezogenen Daten oder Shop-Inhalte gesendet. Serverbetreiber können in `plugins/bStats/config.yml` widersprechen.
 
 ---
 
@@ -58,15 +79,15 @@ Ein hochgradig anpassbares, voll ausgestattetes Händler-Plugin für PaperMC. Da
 
 | Befehl | Beschreibung |
 | :--- | :--- |
-| `/shopkeep` | Erzeugt einen Standard-Dorfbewohner-Händler an deiner Position. |
-| `/shopkeep type <entity>` | Erzeugt einen Händler der angegebenen Entität (z. B. `wandering_trader`, `zombie_villager`). |
-| `/shopkeep delete <name>` | Löscht den Händler und seine YAML-Datei. |
-| `/shopkeep movehere <name>` | Verschiebt den Händler an deine aktuelle Position. |
-| `/shopkeep tp <name>` | Teleportiert dich zum Händler. |
-| `/shopkeep rename <name> <newName>` | Benennt den Händler und seine YAML-Datei um. Unterstützt Farbcodes (`&`). |
-| `/shopkeep changetype <name> <type>` | Ändert den Entitätstyp eines bestehenden Händlers und lässt ihn neu erscheinen. |
-| `/shopkeep lang [Auto\|<language>]` | Ändert **deine** Sprache (z. B. `de`, `ru`, `zh_CN`, `zh_TW`) oder wechselt zurück zu `Auto`. Ohne Argument werden deine aktuelle Sprache und die verfügbaren Sprachen angezeigt. Standardmäßig für alle verfügbar. |
-| `/shopkeep reload` | Lädt das Plugin neu, einschließlich aller Sprachdateien. |
+| `/shopkeep` | Spawnt einen Standard-Dorfbewohner-Shopkeeper an deiner Position. |
+| `/shopkeep type <entity>` | Spawnt einen Shopkeeper aus einem beliebigen lebenden Mob (z. B. `wandering_trader`, `zombie`, `iron_golem`). |
+| `/shopkeep delete <name>` | Löscht den Shopkeeper und entfernt seine YAML-Datei. |
+| `/shopkeep movehere <name>` | Verschiebt den Shopkeeper an deine aktuelle Position. |
+| `/shopkeep tp <name>` | Teleportiert dich zum Shopkeeper. |
+| `/shopkeep rename <name> <neuerName>` | Benennt den Shopkeeper und seine YAML-Datei um. Unterstützt Farbcodes (`&`). |
+| `/shopkeep changetype <name> <type>` | Ändert den Mob eines bestehenden Shopkeepers und spawnt ihn neu. Die Angebote bleiben erhalten. |
+| `/shopkeep lang [Auto\|<Sprache>]` | Ändert **deine** Sprache (z. B. `de`, `ru`, `zh_CN`, `zh_TW`) oder wechselt zurück zu `Auto`. Ohne Argument zeigt es deine aktuelle und die verfügbaren Sprachen. Standardmäßig für alle verfügbar. |
+| `/shopkeep reload` | Lädt das Plugin neu, inklusive aller Sprachdateien. |
 
 Aliase: `/sok`, `/shopk`
 
@@ -77,7 +98,7 @@ Aliase: `/sok`, `/shopk`
 | Berechtigung | Standard | Beschreibung |
 | :--- | :--- | :--- |
 | `shopkeeperplus.admin` | `op` | Zugriff auf den Befehl `/shopkeep` und alle Unterbefehle außer `lang`. |
-| `shopkeeperplus.editor` | `op` | Zugriff auf das Editor-GUI per **Shift + Rechtsklick**. |
+| `shopkeeperplus.editor` | `op` | Zugriff auf die Editor-GUI per **Shift + Rechtsklick**. |
 | `shopkeeperplus.lang` | `true` | Zugriff auf `/shopkeep lang` (eigene Sprache ändern). |
 
 ---
@@ -86,9 +107,9 @@ Aliase: `/sok`, `/shopk`
 
 | Code | Sprache |
 | :--- | :--- |
-| `en` | English (Standard / Rückfall) |
-| `zh_CN` | 简体中文 |
-| `zh_TW` | 繁體中文 |
+| `en` | English (Standard / Fallback) |
+| `zh_CN` | 简体中文 (Chinesisch, vereinfacht) |
+| `zh_TW` | 繁體中文 (Chinesisch, traditionell) |
 | `ru` | Русский |
 | `de` | Deutsch |
 | `es` | Español |
@@ -101,50 +122,50 @@ Aliase: `/sok`, `/shopk`
 `/shopkeep lang` akzeptiert auch den Sprachnamen (`Deutsch`, `German`, `chinese simplified`) und Kurzcodes (`zh` → `zh_CN`, `pt` → `pt_BR`).
 
 ### Wie die Sprache gewählt wird
-1. Die Sprache, die du manuell mit `/shopkeep lang <Code>` gewählt hast, falls vorhanden.
-2. Andernfalls **Auto**: deine Minecraft-Client-Sprache (`zh_TW`, `zh_HK` und `zh_MO` verwenden Traditionelles Chinesisch, alle anderen chinesischen Varianten Vereinfachtes Chinesisch).
-3. Andernfalls Englisch.
+1. Die Sprache, die du manuell mit `/shopkeep lang <code>` gewählt hast, falls vorhanden.
+2. Sonst **Auto**: die Sprache deines Minecraft-Clients (`zh_TW`, `zh_HK` und `zh_MO` nutzen Traditionelles Chinesisch, alle anderen chinesischen Varianten Vereinfachtes).
+3. Sonst Englisch.
 
-Jeder in einer Sprachdatei fehlende Schlüssel fällt automatisch auf Englisch zurück, sodass eine unvollständige Übersetzung nie rohe Schlüssel anzeigt.
+Fehlt ein Schlüssel in einer Sprachdatei, wird automatisch auf Englisch zurückgegriffen, sodass eine unvollständige Übersetzung nie rohe Schlüssel anzeigt.
 
 ### Sprache bearbeiten oder hinzufügen
-Die Übersetzungsdateien liegen im Quellcode unter `src/main/resources/language/*.yml`. Beim ersten Start werden sie nach `plugins/ShopKeeperPlus/language/` kopiert. Vorhandene Dateien werden **niemals überschrieben**, deine Änderungen bleiben also bei Updates erhalten.
+Beim ersten Start werden die mitgelieferten Übersetzungsdateien nach `plugins/ShopKeeperPlus/language/` kopiert. Vorhandene Dateien werden **nie überschrieben**, deine Änderungen sind bei Updates also sicher.
 
 *   **Sprache bearbeiten:** Öffne z. B. `plugins/ShopKeeperPlus/language/de.yml`, ändere die Werte und führe `/shopkeep reload` aus.
-*   **Sprache hinzufügen:** Kopiere `en.yml` nach `<Code>.yml` (z. B. `it.yml`), übersetze die Werte, setze `meta.name` (und `meta.english-name`) und führe `/shopkeep reload` aus. Die Sprache erscheint automatisch in `/shopkeep lang` und in der Tab-Vervollständigung.
+*   **Sprache hinzufügen:** Kopiere `en.yml` nach `<code>.yml` (z. B. `it.yml`), übersetze die Werte, setze `meta.name` (und `meta.english-name`) und führe `/shopkeep reload` aus. Sie erscheint automatisch in `/shopkeep lang` und der Tab-Vervollständigung.
 
 Regeln für Übersetzer:
-*   Farben werden mit `&` angegeben (z. B. `&a` grün, `&c` rot, `&7` grau).
+*   Farben nutzen `&` (z. B. `&a` grün, `&c` rot, `&7` grau).
 *   Platzhalter wie `{name}`, `{page}` oder `{amount}` werden vom Plugin ersetzt. Lass sie exakt so stehen.
-*   Jeder Wert muss in `"doppelten Anführungszeichen"` stehen.
+*   Setze jeden Wert in `"doppelte Anführungszeichen"`.
 
 ---
 
 ## Anleitung
 
 ### Für Admins (Shop erstellen)
-1. Stelle dich dorthin, wo der Händler stehen soll.
-2. Gib `/shopkeep` ein (oder `/shopkeep type <entity>`).
-3. **Shift + Rechtsklick** auf den Händler öffnet den Editor.
-4. Lege das gewünschte **Ergebnis** in den oberen Slot.
-5. Lege die benötigten Gegenstände für **Preis 1** (unten) und optional **Preis 2** (Mitte) hinein.
-6. Schließe das GUI, um das Angebot zu speichern.
-7. Nutze den Pfeil **Nächste Seite**, um weitere Angebote hinzuzufügen.
+1. Stelle dich dorthin, wo der Shopkeeper stehen soll.
+2. Tippe `/shopkeep` für einen Dorfbewohner oder `/shopkeep type <entity>` für einen anderen Mob (zum Beispiel `/shopkeep type iron_golem`).
+3. **Shift + Rechtsklick** auf den Shopkeeper öffnet den Editor.
+4. Lege das **erhaltene Item** in die obere Reihe.
+5. Lege das **erste benötigte Item** in die untere Reihe und optional ein **zweites benötigtes Item** in die mittlere Reihe.
+6. Schließe den Editor zum Speichern. Mit den Pfeilen fügst du auf weiteren Seiten mehr Angebote hinzu.
+7. Optional: Ändere Ausrüstung, Namen, Baby-Modus oder Dorfbewohner-Optionen mit den Editor-Buttons.
 
 ### Für Spieler (Handeln)
-1. **Rechtsklick** auf den Händler öffnet das Shop-GUI.
-2. Stöbere durch die Angebote (mit den Pfeilen wechselst du die Seite).
-3. Klicke auf ein Angebot, um die Preis-Gegenstände automatisch aus deinem Inventar einzufüllen.
-4. Klicke auf das **Ergebnis**, um zu kaufen. Du kannst schnell hintereinander klicken und mehrfach kaufen!
-5. Andere Sprache gewünscht? Führe `/shopkeep lang <Code>` aus (oder `/shopkeep lang auto`).
+1. **Rechtsklick** auf den Shopkeeper öffnet den Shop.
+2. Durchsuche die Angebote (mit den Pfeilen wechselst du die Seite).
+3. Klicke auf ein Angebot, das du dir leisten kannst, um den Bestätigungsbildschirm zu öffnen.
+4. Klicke auf **Kaufen**. Klicke erneut, um mehr zu kaufen.
+5. Andere Sprache gewünscht? Nutze `/shopkeep lang <code>` (oder `/shopkeep lang auto`).
 
 ---
 
 ## Konfiguration
 
-Das Plugin benötigt keine manuelle Konfiguration. Alle Daten werden automatisch erzeugt und verwaltet:
+Das Plugin braucht keine manuelle Konfiguration. Alle Daten werden automatisch erzeugt und verwaltet:
 
-*   `plugins/ShopKeeperPlus/shopdata/` – die `.yml`-Datei jedes Händlers.
-*   `plugins/ShopKeeperPlus/language/` – die Übersetzungsdateien (`en.yml`, `de.yml`, ...). Frei editierbar.
-*   `plugins/ShopKeeperPlus/playerlang.yml` – mit `/shopkeep lang` manuell gewählte Sprachen.
-*   Angebote, Ausrüstung und Gegenstände werden per Base64 serialisiert, damit alle NBT-/DataComponent-Daten erhalten bleiben.
+*   `plugins/ShopKeeperPlus/shopdata/` - die `.yml`-Datei jedes Shopkeepers.
+*   `plugins/ShopKeeperPlus/language/` - die Übersetzungsdateien (`en.yml`, `de.yml`, ...). Bearbeitbar.
+*   `plugins/ShopKeeperPlus/playerlang.yml` - manuell mit `/shopkeep lang` gewählte Sprachen.
+*   Angebote, Ausrüstung und Items werden mit Base64 serialisiert, um alle NBT-/DataComponent-Daten zu erhalten.

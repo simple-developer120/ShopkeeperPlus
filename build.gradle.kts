@@ -32,6 +32,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.20.5-R0.1-SNAPSHOT")
+    implementation("org.bstats:bstats-bukkit:3.2.1")
 }
 
 java {
@@ -48,7 +49,7 @@ tasks {
     shadowJar {
         archiveClassifier.set("")
         archiveBaseName.set("ShopKeeperPlus")
-        minimize()
+        relocate("org.bstats", "de.shop.libs.bstats")
     }
     build { dependsOn(shadowJar) }
 }
