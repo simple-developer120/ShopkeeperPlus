@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "de.shop"
-version = "2.0.7"
+version = "2.0.10"
 
 repositories {
     mavenLocal()

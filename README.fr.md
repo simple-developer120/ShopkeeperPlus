@@ -4,8 +4,6 @@
 
 **Transformez n'importe quel mob en boutique entièrement personnalisée.** Villageois, Marchands ambulants, Villageois zombies, Zombies, Creepers, Vaches, Golems de fer, Cochons... tout mob vivant que l'on peut faire apparaître peut vendre vos objets. Chaque marchand a ses propres échanges illimités, son équipement, son nom et son apparence, sans les limites du système de marchands vanilla. Tout ce que voient les joueurs est **traduit en 11 langues** et s'adapte à la langue du client de chaque joueur.
 
-**[Télécharger sur Modrinth](https://modrinth.com/plugin/shopkeeperplus)** : merci à tous pour près de 2000 téléchargements en un mois !
-
 ## Compatibilité
 
 *   **Plateforme:** PaperMC (et forks comme Purpur / Pufferfish)

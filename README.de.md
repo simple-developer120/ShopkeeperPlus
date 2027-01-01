@@ -4,8 +4,6 @@
 
 **Mach jeden Mob zu einem vollständig anpassbaren Shop.** Dorfbewohner, Fahrende Händler, Zombie-Dorfbewohner, Zombies, Creeper, Kühe, Eisengolems, Schweine ... jeder lebende Mob, den man spawnen kann, kann deine Items verkaufen. Jeder Shopkeeper hat eigene, unbegrenzte Angebote, Ausrüstung, Namen und Aussehen und ist nicht an das Vanilla-Händlersystem gebunden. Alles, was Spieler sehen, ist in **11 Sprachen übersetzt** und passt sich der Client-Sprache jedes Spielers an.
 
-**[Auf Modrinth herunterladen](https://modrinth.com/plugin/shopkeeperplus)**: Danke an alle für fast 2000 Downloads im ersten Monat!
-
 ## Kompatibilität
 
 *   **Plattform:** PaperMC (und Forks wie Purpur / Pufferfish)

@@ -4,8 +4,6 @@
 
 **Turn any mob into a fully custom shop.** Villagers, Wandering Traders, Zombie Villagers, Zombies, Creepers, Cows, Iron Golems, Pigs... if it is a living mob you can spawn, it can sell your items. Every shopkeeper has its own unlimited trades, equipment, name and look, and is not limited by the vanilla merchant system. Everything players see is **translated into 11 languages** and adapts to each player's client language.
 
-**[Download it on Modrinth](https://modrinth.com/plugin/shopkeeperplus)**: thank you all for nearly 2,000 downloads in the first month!
-
 ## Compatibility
 
 *   **Platform:** PaperMC (and forks such as Purpur / Pufferfish)

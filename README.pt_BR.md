@@ -4,8 +4,6 @@
 
 **Transforme qualquer mob em uma loja totalmente personalizada.** Aldeões, Comerciantes errantes, Aldeões zumbis, Zumbis, Creepers, Vacas, Golens de ferro, Porcos... se é um mob vivo que pode ser gerado, ele pode vender seus itens. Cada lojista tem suas próprias trocas ilimitadas, equipamento, nome e aparência, sem as limitações do sistema de comerciantes do vanilla. Tudo o que os jogadores veem é **traduzido para 11 idiomas** e se adapta ao idioma do cliente de cada jogador.
 
-**[Baixe no Modrinth](https://modrinth.com/plugin/shopkeeperplus)**: obrigado a todos por quase 2000 downloads no primeiro mês!
-
 ## Compatibilidade
 
 *   **Plataforma:** PaperMC (e forks como Purpur / Pufferfish)

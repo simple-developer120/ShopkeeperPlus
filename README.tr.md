@@ -4,8 +4,6 @@
 
 **Herhangi bir mob'u tamamen özelleştirilebilir bir dükkana dönüştürün.** Köylüler, Gezgin Tüccarlar, Zombi Köylüler, Zombiler, Creeper'lar, İnekler, Demir Golemler, Domuzlar... oluşturulabilen canlı bir mob ise eşyalarınızı satabilir. Her dükkancının kendi sınırsız takasları, ekipmanı, adı ve görünümü vardır ve vanilla tüccar sisteminin sınırlarına bağlı değildir. Oyuncuların gördüğü her şey **11 dile çevrilmiştir** ve her oyuncunun istemci diline uyum sağlar.
 
-**[Modrinth'ten indir](https://modrinth.com/plugin/shopkeeperplus)**: ilk ayda neredeyse 2000 indirme için herkese teşekkürler!
-
 ## Uyumluluk
 
 *   **Platform:** PaperMC (ve Purpur / Pufferfish gibi fork'lar)
