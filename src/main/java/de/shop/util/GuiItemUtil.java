@@ -1,6 +1,6 @@
 package de.shop.util;
 
-import org.bukkit.Bukkit;
+import de.shop.VillagerShop;
 import org.bukkit.ChatColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -8,7 +8,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.Plugin;
 
 import java.util.List;
 import java.util.Set;
@@ -86,11 +85,12 @@ public final class GuiItemUtil {
     }
 
     /** Forces the client to re-sync its inventory next tick (fixes client-side "ghost" items). */
-    public static void resync(Plugin plugin, Player player, boolean clearCursor) {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+    public static void resync(VillagerShop plugin, Player player, boolean clearCursor) {
+        // Inventory work belongs to the player's own thread (region thread on Folia).
+        plugin.scheduler().runOnEntityLater(player, () -> {
             if (!player.isOnline()) return;
             if (clearCursor) player.setItemOnCursor(null);
             player.updateInventory();
-        });
+        }, null, 1L);
     }
 }

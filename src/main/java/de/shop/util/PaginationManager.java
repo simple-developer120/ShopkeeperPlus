@@ -3,7 +3,7 @@ package de.shop.util;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -14,7 +14,7 @@ public class PaginationManager {
 
     public static final int ITEMS_PER_PAGE = 45;
 
-    private final Map<UUID, Integer> currentPage = new HashMap<>();
+    private final Map<UUID, Integer> currentPage = new ConcurrentHashMap<>();
 
     public int getPage(Player player) {
         return currentPage.getOrDefault(player.getUniqueId(), 0);
