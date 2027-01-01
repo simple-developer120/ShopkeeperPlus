@@ -1,5 +1,6 @@
 package de.shop.gui;
 
+import de.shop.VillagerShop;
 import de.shop.data.ShopData;
 import de.shop.lang.Lang;
 import de.shop.util.GuiItemUtil;
@@ -13,6 +14,7 @@ import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ShopkeeperGUI {
 
@@ -40,12 +42,12 @@ public class ShopkeeperGUI {
         SUCCESS_DONE
     }
 
-    private static final Map<UUID, UUID> viewingShopkeeper = new HashMap<>();
-    private static final Map<UUID, Integer> viewingPage = new HashMap<>();
+    private static final Map<UUID, UUID> viewingShopkeeper = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> viewingPage = new ConcurrentHashMap<>();
     /** Global recipe index of the trade shown on the confirm screen (-1 = none). */
-    private static final Map<UUID, Integer> selectedTrade = new HashMap<>();
+    private static final Map<UUID, Integer> selectedTrade = new ConcurrentHashMap<>();
     /** The exact GUI inventory each player is currently looking at (identity-checked in listeners). */
-    private static final Map<UUID, Inventory> viewingInventory = new HashMap<>();
+    private static final Map<UUID, Inventory> viewingInventory = new ConcurrentHashMap<>();
 
     // ------------------------------------------------------------------ trade list
 
@@ -55,7 +57,7 @@ public class ShopkeeperGUI {
         int totalPages = Math.max(1, (int) Math.ceil((double) recipes.size() / TRADES_PER_PAGE));
         if (page >= totalPages) page = totalPages - 1;
 
-        viewingShopkeeper.put(player.getUniqueId(), data.getEntityUuid());
+        putShopkeeper(player, data);
         viewingPage.put(player.getUniqueId(), page);
         selectedTrade.put(player.getUniqueId(), -1);
 
@@ -103,7 +105,7 @@ public class ShopkeeperGUI {
             return;
         }
 
-        viewingShopkeeper.put(player.getUniqueId(), data.getEntityUuid());
+        putShopkeeper(player, data);
         selectedTrade.put(player.getUniqueId(), globalIndex);
 
         ShopGuiHolder holder = new ShopGuiHolder(true);
@@ -174,6 +176,13 @@ public class ShopkeeperGUI {
 
     // ------------------------------------------------------------------ state
 
+    /** ConcurrentHashMap does not accept null values. */
+    private static void putShopkeeper(Player player, ShopData data) {
+        UUID shopkeeper = data.getEntityUuid();
+        if (shopkeeper != null) viewingShopkeeper.put(player.getUniqueId(), shopkeeper);
+        else viewingShopkeeper.remove(player.getUniqueId());
+    }
+
     public static UUID getViewingShopkeeper(Player player) { return viewingShopkeeper.get(player.getUniqueId()); }
     public static int getViewingPage(Player player) { return viewingPage.getOrDefault(player.getUniqueId(), 0); }
     public static int getSelectedTrade(Player player) { return selectedTrade.getOrDefault(player.getUniqueId(), -1); }
@@ -207,12 +216,16 @@ public class ShopkeeperGUI {
         clearViewing(player);
     }
 
-    /** Closes every open shop GUI. Used on disable/reload. */
+    /** Closes every open shop GUI. Used on disable/reload. Each GUI is closed on its player's thread. */
     public static void closeAll() {
-        for (Player p : new ArrayList<>(Bukkit.getOnlinePlayers())) {
-            if (!viewingInventory.containsKey(p.getUniqueId())) continue;
-            clearViewing(p);
-            p.closeInventory();
+        VillagerShop plugin = VillagerShop.getInstance();
+        for (UUID id : new ArrayList<>(viewingInventory.keySet())) {
+            Player p = Bukkit.getPlayer(id);
+            if (p == null) { viewingInventory.remove(id); continue; }
+            plugin.scheduler().runOnEntity(p, () -> {
+                clearViewing(p);
+                p.closeInventory();
+            }, null);
         }
     }
 

@@ -1,5 +1,6 @@
 package de.shop.gui;
 
+import de.shop.VillagerShop;
 import de.shop.lang.Lang;
 import de.shop.util.GuiItemUtil;
 import org.bukkit.Bukkit;
@@ -22,7 +23,31 @@ public class EquipmentGUI {
     public static final int SLOT_OFF_HAND = 5;
     public static final int SLOT_CLOSE = 8;
 
+    /**
+     * Opens the equipment editor. The entity's equipment is read on the thread that owns the entity,
+     * the inventory is built and opened on the player's own thread (they can differ on Folia).
+     */
     public static void open(Player player, Entity entity) {
+        VillagerShop plugin = VillagerShop.getInstance();
+        plugin.scheduler().runOnEntity(entity, () -> {
+            ItemStack[] snapshot = new ItemStack[6];
+            if (entity instanceof org.bukkit.entity.LivingEntity living) {
+                org.bukkit.inventory.EntityEquipment eq = living.getEquipment();
+                if (eq != null) {
+                    snapshot[SLOT_HELMET] = eq.getHelmet();
+                    snapshot[SLOT_CHEST] = eq.getChestplate();
+                    snapshot[SLOT_LEGS] = eq.getLeggings();
+                    snapshot[SLOT_BOOTS] = eq.getBoots();
+                    snapshot[SLOT_MAIN_HAND] = eq.getItemInMainHand();
+                    snapshot[SLOT_OFF_HAND] = eq.getItemInOffHand();
+                }
+            }
+            plugin.scheduler().runOnEntity(player, () -> openWith(player, snapshot), null);
+        }, () -> plugin.scheduler().runOnEntity(player,
+                () -> Lang.send(player, "general.shopkeeper-not-found"), null));
+    }
+
+    private static void openWith(Player player, ItemStack[] snapshot) {
         EquipmentGuiHolder holder = new EquipmentGuiHolder();
         Inventory gui = Bukkit.createInventory(holder, SIZE, Lang.tr(player, "gui.equipment.title"));
         holder.setInventory(gui);
@@ -33,16 +58,8 @@ public class EquipmentGUI {
         gui.setItem(7, staticItem(Material.GRAY_STAINED_GLASS_PANE, "§7"));
         gui.setItem(SLOT_CLOSE, staticItem(Material.BARRIER, Lang.tr(player, "gui.close")));
 
-        if (entity instanceof org.bukkit.entity.LivingEntity living) {
-            org.bukkit.inventory.EntityEquipment eq = living.getEquipment();
-            if (eq != null) {
-                gui.setItem(SLOT_HELMET, eq.getHelmet());
-                gui.setItem(SLOT_CHEST, eq.getChestplate());
-                gui.setItem(SLOT_LEGS, eq.getLeggings());
-                gui.setItem(SLOT_BOOTS, eq.getBoots());
-                gui.setItem(SLOT_MAIN_HAND, eq.getItemInMainHand());
-                gui.setItem(SLOT_OFF_HAND, eq.getItemInOffHand());
-            }
+        for (int i = 0; i < snapshot.length; i++) {
+            if (snapshot[i] != null) gui.setItem(i, snapshot[i]);
         }
 
         player.openInventory(gui);
