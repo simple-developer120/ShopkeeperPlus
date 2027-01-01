@@ -27,6 +27,7 @@ command:
   invalid-type: "&cType d'entité invalide !"
   cannot-be-shopkeeper: "&cCette entité ne peut pas être un marchand !"
   type-changed: "&aType changé en {type} et réapparu !"
+  spawn-failed: "&cImpossible de faire apparaître {type}. Les mobs hostiles ne peuvent pas être créés en difficulté Paisible."
   moved: "&aMarchand '{name}' déplacé à votre position !"
   renamed: "&aMarchand renommé en : {name}"
   renamed-file: "&7Fichier : &f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&aType de villageois : {value}"
   baby-mode: "&dMode bébé !"
   adult-mode: "&dMode adulte !"
+  items-returned: "&eLes objets des échanges incomplets ont été rendus à votre inventaire."
+  horse-armor-changed: "&aArmure du cheval : &f{value}"
+  horse-style-changed: "&aMotif du cheval : &f{value}"
+  horse-color-changed: "&aCouleur du cheval : &f{value}"
+  saddle-on: "&aSelle ajoutée !"
+  saddle-off: "&cSelle retirée !"
+  oxidation-changed: "&aNiveau d'oxydation : &f{value}"
   deleted: "&cMarchand supprimé !"
   page-saved: "&aPage {page} enregistrée &7(&a+{added} &7nouveaux, &e~{updated} &7mis à jour, &c-{removed} &7supprimés)"
   name-cancelled: "&cChangement de nom annulé."
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&cFermer"
+  delete:
+    title: "&cSupprimer ce marchand ?"
+    confirm:
+      name: "&a✔ Oui, supprimer"
+      lore: "&7Supprime définitivement le marchand et tous ses échanges."
+    cancel:
+      name: "&c✘ Annuler"
+      lore: "&7Retourner à l'éditeur."
+    info:
+      name: "&eSupprimer le marchand"
+      shop: "&7Boutique : &f{name}"
+      trades: "&7Échanges : &f{count}"
   equipment:
     title: "&8Modifier l'équipement"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "Bébé"
     next-page: "&6Page suivante"
     prev-page: "&6Page précédente"
+    current-value: "&7Actuel : &f{value}"
+    none: "Aucune"
+    horse-armor:
+      name: "&aChoisir l'armure du cheval"
+      lore: "&dChange l'armure du cheval"
+    horse-style:
+      name: "&aChoisir le motif du cheval"
+      lore: "&dChange le motif de la robe du cheval"
+    horse-color:
+      name: "&aChoisir la couleur du cheval"
+      lore: "&dChange la couleur du cheval"
+    saddle:
+      name: "&aActiver/désactiver la selle"
+      lore: "&dAjoute ou retire la selle du mob"
+      "on": "Oui"
+      "off": "Non"
+    oxidation:
+      name: "&aChoisir le niveau d'oxydation"
+      lore: "&dChange le niveau d'oxydation du golem de cuivre"
     badge:
       name: "&eChoisir la couleur du badge du villageois"
       current: "&7Actuel : {badge} &7(Niveau {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6Marchand"
     title: "{name} &7(Page {page}/{pages})"
     select-first: "&7Sélectionnez d'abord un échange"
+    back: "&7← Retour"
+    confirm-title: "{name}"
     previous: "&6« Précédent"
+    arrow: "&7"
     next: "&6Suivant »"
     required: "&7Requis : &f{amount}"
     missing: "&cVous n'en avez pas assez !"

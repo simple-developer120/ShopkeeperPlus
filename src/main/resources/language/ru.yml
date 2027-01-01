@@ -27,6 +27,7 @@ command:
   invalid-type: "&cНеверный тип сущности!"
   cannot-be-shopkeeper: "&cЭта сущность не может быть торговцем!"
   type-changed: "&aТип изменён на {type}, торговец пересоздан!"
+  spawn-failed: "&cНе удалось создать {type}. Враждебных мобов нельзя создать на сложности «Мирная»."
   moved: "&aТорговец '{name}' перемещён к вам!"
   renamed: "&aТорговец переименован: {name}"
   renamed-file: "&7Файл: &f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&aТип жителя: {value}"
   baby-mode: "&dДетский режим!"
   adult-mode: "&dВзрослый режим!"
+  items-returned: "&eПредметы из незавершённых обменов возвращены в ваш инвентарь."
+  horse-armor-changed: "&aБроня лошади: &f{value}"
+  horse-style-changed: "&aУзор лошади: &f{value}"
+  horse-color-changed: "&aОкрас лошади: &f{value}"
+  saddle-on: "&aСедло надето!"
+  saddle-off: "&cСедло снято!"
+  oxidation-changed: "&aУровень окисления: &f{value}"
   deleted: "&cТорговец удалён!"
   page-saved: "&aСтраница {page} сохранена &7(&a+{added} &7новых, &e~{updated} &7обновлено, &c-{removed} &7удалено)"
   name-cancelled: "&cСмена имени отменена."
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&cЗакрыть"
+  delete:
+    title: "&cУдалить этого торговца?"
+    confirm:
+      name: "&a✔ Да, удалить"
+      lore: "&7Навсегда удаляет торговца и все его обмены."
+    cancel:
+      name: "&c✘ Отмена"
+      lore: "&7Вернуться в редактор."
+    info:
+      name: "&eУдаление торговца"
+      shop: "&7Магазин: &f{name}"
+      trades: "&7Обменов: &f{count}"
   equipment:
     title: "&8Редактирование экипировки"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "Детёныш"
     next-page: "&6Следующая страница"
     prev-page: "&6Предыдущая страница"
+    current-value: "&7Текущее: &f{value}"
+    none: "Нет"
+    horse-armor:
+      name: "&aВыбрать броню лошади"
+      lore: "&dМеняет броню лошади"
+    horse-style:
+      name: "&aВыбрать узор лошади"
+      lore: "&dМеняет узор окраса лошади"
+    horse-color:
+      name: "&aВыбрать окрас лошади"
+      lore: "&dМеняет цвет лошади"
+    saddle:
+      name: "&aПереключить седло"
+      lore: "&dНадевает или снимает седло моба"
+      "on": "Есть"
+      "off": "Нет"
+    oxidation:
+      name: "&aВыбрать уровень окисления"
+      lore: "&dМеняет уровень окисления медного голема"
     badge:
       name: "&eВыбрать цвет значка жителя"
       current: "&7Сейчас: {badge} &7(Уровень {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6Торговец"
     title: "{name} &7(Страница {page}/{pages})"
     select-first: "&7Сначала выберите сделку"
+    back: "&7← Назад"
+    confirm-title: "{name}"
     previous: "&6« Назад"
+    arrow: "&7"
     next: "&6Далее »"
     required: "&7Требуется: &f{amount}"
     missing: "&cУ вас недостаточно!"

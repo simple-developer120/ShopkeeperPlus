@@ -27,6 +27,7 @@ command:
   invalid-type: "&cTipo de entidade inválido!"
   cannot-be-shopkeeper: "&cEsta entidade não pode ser um lojista!"
   type-changed: "&aTipo alterado para {type} e reaparecido!"
+  spawn-failed: "&cNão foi possível gerar {type}. Mobs hostis não podem ser criados na dificuldade Pacífico."
   moved: "&aLojista '{name}' movido para a sua localização!"
   renamed: "&aLojista renomeado para: {name}"
   renamed-file: "&7Arquivo: &f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&aTipo de aldeão: {value}"
   baby-mode: "&dModo bebê!"
   adult-mode: "&dModo adulto!"
+  items-returned: "&eOs itens de trocas incompletas foram devolvidos ao seu inventário."
+  horse-armor-changed: "&aArmadura do cavalo: &f{value}"
+  horse-style-changed: "&aEstilo do cavalo: &f{value}"
+  horse-color-changed: "&aCor do cavalo: &f{value}"
+  saddle-on: "&aSela adicionada!"
+  saddle-off: "&cSela removida!"
+  oxidation-changed: "&aNível de oxidação: &f{value}"
   deleted: "&cLojista excluído!"
   page-saved: "&aPágina {page} salva &7(&a+{added} &7novas, &e~{updated} &7atualizadas, &c-{removed} &7removidas)"
   name-cancelled: "&cAlteração de nome cancelada."
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&cFechar"
+  delete:
+    title: "&cExcluir este lojista?"
+    confirm:
+      name: "&a✔ Sim, excluir"
+      lore: "&7Exclui permanentemente o lojista e todas as suas trocas."
+    cancel:
+      name: "&c✘ Cancelar"
+      lore: "&7Voltar ao editor."
+    info:
+      name: "&eExcluir lojista"
+      shop: "&7Loja: &f{name}"
+      trades: "&7Trocas: &f{count}"
   equipment:
     title: "&8Editar equipamento"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "Bebê"
     next-page: "&6Próxima página"
     prev-page: "&6Página anterior"
+    current-value: "&7Atual: &f{value}"
+    none: "Nenhuma"
+    horse-armor:
+      name: "&aEscolher armadura do cavalo"
+      lore: "&dAltera a armadura do cavalo"
+    horse-style:
+      name: "&aEscolher estilo do cavalo"
+      lore: "&dAltera o padrão da pelagem do cavalo"
+    horse-color:
+      name: "&aEscolher cor do cavalo"
+      lore: "&dAltera a cor do cavalo"
+    saddle:
+      name: "&aAlternar sela"
+      lore: "&dAtiva ou remove a sela do mob"
+      "on": "Ligada"
+      "off": "Desligada"
+    oxidation:
+      name: "&aEscolher nível de oxidação"
+      lore: "&dAltera o nível de oxidação do golem de cobre"
     badge:
       name: "&eEscolher cor do distintivo do aldeão"
       current: "&7Atual: {badge} &7(Nível {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6Lojista"
     title: "{name} &7(Página {page}/{pages})"
     select-first: "&7Selecione uma troca primeiro"
+    back: "&7← Voltar"
+    confirm-title: "{name}"
     previous: "&6« Anterior"
+    arrow: "&7"
     next: "&6Próxima »"
     required: "&7Necessário: &f{amount}"
     missing: "&cVocê não tem o suficiente!"

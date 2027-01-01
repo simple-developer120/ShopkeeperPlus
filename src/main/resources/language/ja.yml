@@ -27,6 +27,7 @@ command:
   invalid-type: "&c無効なエンティティタイプです！"
   cannot-be-shopkeeper: "&cこのエンティティは商人にできません！"
   type-changed: "&aタイプを {type} に変更して再スポーンしました！"
+  spawn-failed: "&c{type} をスポーンできませんでした。難易度ピースフルでは敵対モブは生成できません。"
   moved: "&a商人 '{name}' をあなたの位置に移動しました！"
   renamed: "&a商人の名前を変更しました: {name}"
   renamed-file: "&7ファイル: &f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&a村人のタイプ: {value}"
   baby-mode: "&d子供モード！"
   adult-mode: "&d大人モード！"
+  items-returned: "&e未完成の取引のアイテムはインベントリに返却されました。"
+  horse-armor-changed: "&a馬の鎧: &f{value}"
+  horse-style-changed: "&a馬の模様: &f{value}"
+  horse-color-changed: "&a馬の色: &f{value}"
+  saddle-on: "&a鞍を付けました！"
+  saddle-off: "&c鞍を外しました！"
+  oxidation-changed: "&a酸化レベル: &f{value}"
   deleted: "&c商人を削除しました！"
   page-saved: "&a{page} ページを保存しました &7(&a+{added} &7新規、&e~{updated} &7更新、&c-{removed} &7削除)"
   name-cancelled: "&c名前の変更をキャンセルしました。"
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&c閉じる"
+  delete:
+    title: "&cこのショップキーパーを削除しますか？"
+    confirm:
+      name: "&a✔ はい、削除する"
+      lore: "&7ショップキーパーとすべての取引を完全に削除します。"
+    cancel:
+      name: "&c✘ キャンセル"
+      lore: "&7エディターに戻ります。"
+    info:
+      name: "&eショップキーパーの削除"
+      shop: "&7ショップ: &f{name}"
+      trades: "&7取引数: &f{count}"
   equipment:
     title: "&8装備を編集"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "子供"
     next-page: "&6次のページ"
     prev-page: "&6前のページ"
+    current-value: "&7現在: &f{value}"
+    none: "なし"
+    horse-armor:
+      name: "&a馬の鎧を選択"
+      lore: "&d馬の鎧を変更します"
+    horse-style:
+      name: "&a馬の模様を選択"
+      lore: "&d馬の毛色の模様を変更します"
+    horse-color:
+      name: "&a馬の毛色を選択"
+      lore: "&d馬の色を変更します"
+    saddle:
+      name: "&a鞍の切り替え"
+      lore: "&dモブの鞍を付け外しします"
+      "on": "あり"
+      "off": "なし"
+    oxidation:
+      name: "&a酸化レベルを選択"
+      lore: "&d銅のゴーレムの酸化レベルを変更します"
     badge:
       name: "&e村人のバッジの色を選択"
       current: "&7現在: {badge} &7(レベル {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6商人"
     title: "{name} &7(ページ {page}/{pages})"
     select-first: "&7先に取引を選択してください"
+    back: "&7← 戻る"
+    confirm-title: "{name}"
     previous: "&6« 前へ"
+    arrow: "&7"
     next: "&6次へ »"
     required: "&7必要数: &f{amount}"
     missing: "&c所持数が足りません！"

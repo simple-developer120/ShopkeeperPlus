@@ -27,6 +27,7 @@ command:
   invalid-type: "&cUngültiger Entitätstyp!"
   cannot-be-shopkeeper: "&cDiese Entität kann kein Händler sein!"
   type-changed: "&aTyp zu {type} geändert und neu gespawnt!"
+  spawn-failed: "&c{type} konnte nicht gespawnt werden. Feindliche Mobs können im Schwierigkeitsgrad Friedlich nicht erzeugt werden."
   moved: "&aHändler '{name}' wurde zu dir bewegt!"
   renamed: "&aHändler umbenannt in: {name}"
   renamed-file: "&7Datei: &f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&aDorfbewohner-Typ: {value}"
   baby-mode: "&dBaby-Modus!"
   adult-mode: "&dErwachsenen-Modus!"
+  items-returned: "&eGegenstände aus unvollständigen Angeboten wurden in dein Inventar zurückgelegt."
+  horse-armor-changed: "&aPferderüstung: &f{value}"
+  horse-style-changed: "&aPferdemuster: &f{value}"
+  horse-color-changed: "&aPferdefarbe: &f{value}"
+  saddle-on: "&aSattel hinzugefügt!"
+  saddle-off: "&cSattel entfernt!"
+  oxidation-changed: "&aOxidationsstufe: &f{value}"
   deleted: "&cHändler gelöscht!"
   page-saved: "&aSeite {page} gespeichert &7(&a+{added} &7neu, &e~{updated} &7aktualisiert, &c-{removed} &7entfernt)"
   name-cancelled: "&cNamensänderung abgebrochen."
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&cSchließen"
+  delete:
+    title: "&cDiesen Shopkeeper löschen?"
+    confirm:
+      name: "&a✔ Ja, löschen"
+      lore: "&7Löscht den Shopkeeper und alle seine Angebote endgültig."
+    cancel:
+      name: "&c✘ Abbrechen"
+      lore: "&7Zurück zum Editor."
+    info:
+      name: "&eShopkeeper löschen"
+      shop: "&7Shop: &f{name}"
+      trades: "&7Angebote: &f{count}"
   equipment:
     title: "&8Ausrüstung bearbeiten"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "Baby"
     next-page: "&6Nächste Seite"
     prev-page: "&6Vorherige Seite"
+    current-value: "&7Aktuell: &f{value}"
+    none: "Keine"
+    horse-armor:
+      name: "&aPferderüstung wählen"
+      lore: "&dÄndert die Rüstung des Pferdes"
+    horse-style:
+      name: "&aPferdemuster wählen"
+      lore: "&dÄndert das Fellmuster des Pferdes"
+    horse-color:
+      name: "&aPferdefarbe wählen"
+      lore: "&dÄndert die Farbe des Pferdes"
+    saddle:
+      name: "&aSattel umschalten"
+      lore: "&dSchaltet den Sattel des Mobs um"
+      "on": "An"
+      "off": "Aus"
+    oxidation:
+      name: "&aOxidationsstufe wählen"
+      lore: "&dÄndert die Oxidationsstufe des Kupfergolems"
     badge:
       name: "&eAbzeichenfarbe des Dorfbewohners wählen"
       current: "&7Aktuell: {badge} &7(Stufe {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6Händler"
     title: "{name} &7(Seite {page}/{pages})"
     select-first: "&7Wähle zuerst ein Angebot"
+    back: "&7← Zurück"
+    confirm-title: "{name}"
     previous: "&6« Zurück"
+    arrow: "&7"
     next: "&6Weiter »"
     required: "&7Benötigt: &f{amount}"
     missing: "&cDu hast nicht genug!"

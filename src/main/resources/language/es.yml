@@ -27,6 +27,7 @@ command:
   invalid-type: "&c¡Tipo de entidad no válido!"
   cannot-be-shopkeeper: "&c¡Esta entidad no puede ser un tendero!"
   type-changed: "&a¡Tipo cambiado a {type} y reaparecido!"
+  spawn-failed: "&cNo se pudo generar {type}. Los mobs hostiles no se pueden crear en dificultad Pacífico."
   moved: "&a¡Tendero '{name}' movido a tu ubicación!"
   renamed: "&aTendero renombrado a: {name}"
   renamed-file: "&7Archivo: &f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&aTipo de aldeano: {value}"
   baby-mode: "&d¡Modo bebé!"
   adult-mode: "&d¡Modo adulto!"
+  items-returned: "&eLos objetos de intercambios incompletos se devolvieron a tu inventario."
+  horse-armor-changed: "&aArmadura del caballo: &f{value}"
+  horse-style-changed: "&aEstilo del caballo: &f{value}"
+  horse-color-changed: "&aColor del caballo: &f{value}"
+  saddle-on: "&a¡Silla de montar añadida!"
+  saddle-off: "&c¡Silla de montar quitada!"
+  oxidation-changed: "&aNivel de oxidación: &f{value}"
   deleted: "&c¡Tendero eliminado!"
   page-saved: "&aPágina {page} guardada &7(&a+{added} &7nuevos, &e~{updated} &7actualizados, &c-{removed} &7eliminados)"
   name-cancelled: "&cCambio de nombre cancelado."
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&cCerrar"
+  delete:
+    title: "&c¿Eliminar a este tendero?"
+    confirm:
+      name: "&a✔ Sí, eliminar"
+      lore: "&7Elimina para siempre al tendero y todos sus intercambios."
+    cancel:
+      name: "&c✘ Cancelar"
+      lore: "&7Volver al editor."
+    info:
+      name: "&eEliminar tendero"
+      shop: "&7Tienda: &f{name}"
+      trades: "&7Intercambios: &f{count}"
   equipment:
     title: "&8Editar equipamiento"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "Bebé"
     next-page: "&6Página siguiente"
     prev-page: "&6Página anterior"
+    current-value: "&7Actual: &f{value}"
+    none: "Ninguna"
+    horse-armor:
+      name: "&aElegir armadura del caballo"
+      lore: "&dCambia la armadura del caballo"
+    horse-style:
+      name: "&aElegir estilo del caballo"
+      lore: "&dCambia el patrón del pelaje del caballo"
+    horse-color:
+      name: "&aElegir color del caballo"
+      lore: "&dCambia el color del caballo"
+    saddle:
+      name: "&aAlternar silla de montar"
+      lore: "&dActiva o desactiva la silla del mob"
+      "on": "Sí"
+      "off": "No"
+    oxidation:
+      name: "&aElegir nivel de oxidación"
+      lore: "&dCambia el nivel de oxidación del gólem de cobre"
     badge:
       name: "&eElegir color de la insignia del aldeano"
       current: "&7Actual: {badge} &7(Nivel {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6Tendero"
     title: "{name} &7(Página {page}/{pages})"
     select-first: "&7Selecciona primero un trato"
+    back: "&7← Atrás"
+    confirm-title: "{name}"
     previous: "&6« Anterior"
+    arrow: "&7"
     next: "&6Siguiente »"
     required: "&7Necesario: &f{amount}"
     missing: "&c¡No tienes suficiente!"

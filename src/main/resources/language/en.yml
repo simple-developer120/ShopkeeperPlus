@@ -27,6 +27,7 @@ command:
   invalid-type: "&cInvalid entity type!"
   cannot-be-shopkeeper: "&cThis entity cannot be a shopkeeper!"
   type-changed: "&aChanged type to {type} and respawned!"
+  spawn-failed: "&cCould not spawn {type}. Hostile mobs cannot be created while the difficulty is Peaceful."
   moved: "&aShopkeeper '{name}' moved to your location!"
   renamed: "&aShopkeeper renamed to: {name}"
   renamed-file: "&7File: &f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&aVillager type: {value}"
   baby-mode: "&dBaby mode!"
   adult-mode: "&dAdult mode!"
+  items-returned: "&eItems from incomplete trades were returned to your inventory."
+  horse-armor-changed: "&aHorse armor: &f{value}"
+  horse-style-changed: "&aHorse style: &f{value}"
+  horse-color-changed: "&aHorse color: &f{value}"
+  saddle-on: "&aSaddle added!"
+  saddle-off: "&cSaddle removed!"
+  oxidation-changed: "&aOxidation level: &f{value}"
   deleted: "&cShopkeeper deleted!"
   page-saved: "&aPage {page} saved &7(&a+{added} &7new, &e~{updated} &7updated, &c-{removed} &7removed)"
   name-cancelled: "&cName change cancelled."
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&cClose"
+  delete:
+    title: "&cDelete this shopkeeper?"
+    confirm:
+      name: "&a✔ Yes, delete"
+      lore: "&7Permanently deletes the shopkeeper and all of its trades."
+    cancel:
+      name: "&c✘ Cancel"
+      lore: "&7Go back to the editor."
+    info:
+      name: "&eDelete shopkeeper"
+      shop: "&7Shop: &f{name}"
+      trades: "&7Trades: &f{count}"
   equipment:
     title: "&8Edit Equipment"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "Baby"
     next-page: "&6Next Page"
     prev-page: "&6Previous Page"
+    current-value: "&7Current: &f{value}"
+    none: "None"
+    horse-armor:
+      name: "&aChoose horse armor"
+      lore: "&dChanges the armor of the horse"
+    horse-style:
+      name: "&aChoose horse style"
+      lore: "&dChanges the coat pattern of the horse"
+    horse-color:
+      name: "&aChoose horse color"
+      lore: "&dChanges the color of the horse"
+    saddle:
+      name: "&aToggle saddle"
+      lore: "&dToggles the mob's saddle"
+      "on": "On"
+      "off": "Off"
+    oxidation:
+      name: "&aChoose oxidation level"
+      lore: "&dChanges the copper golem's oxidation level"
     badge:
       name: "&eChoose villager badge color"
       current: "&7Current: {badge} &7(Level {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6Shopkeeper"
     title: "{name} &7(Page {page}/{pages})"
     select-first: "&7Select a trade first"
+    back: "&7← Back"
+    confirm-title: "{name}"
     previous: "&6« Previous"
+    arrow: "&7"
     next: "&6Next »"
     required: "&7Required: &f{amount}"
     missing: "&cYou don't have enough!"

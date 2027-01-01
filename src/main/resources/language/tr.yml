@@ -27,6 +27,7 @@ command:
   invalid-type: "&cGeçersiz varlık türü!"
   cannot-be-shopkeeper: "&cBu varlık satıcı olamaz!"
   type-changed: "&aTür {type} olarak değiştirildi ve yeniden oluşturuldu!"
+  spawn-failed: "&c{type} oluşturulamadı. Düşman mob'lar Barışçıl zorlukta oluşturulamaz."
   moved: "&a'{name}' adlı satıcı yanına taşındı!"
   renamed: "&aSatıcının yeni adı: {name}"
   renamed-file: "&7Dosya: &f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&aKöylü türü: {value}"
   baby-mode: "&dBebek modu!"
   adult-mode: "&dYetişkin modu!"
+  items-returned: "&eTamamlanmamış takaslardaki eşyalar envanterine geri verildi."
+  horse-armor-changed: "&aAt zırhı: &f{value}"
+  horse-style-changed: "&aAt deseni: &f{value}"
+  horse-color-changed: "&aAt rengi: &f{value}"
+  saddle-on: "&aEyer eklendi!"
+  saddle-off: "&cEyer kaldırıldı!"
+  oxidation-changed: "&aOksidasyon seviyesi: &f{value}"
   deleted: "&cSatıcı silindi!"
   page-saved: "&a{page}. sayfa kaydedildi &7(&a+{added} &7yeni, &e~{updated} &7güncellendi, &c-{removed} &7silindi)"
   name-cancelled: "&cAd değiştirme iptal edildi."
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&cKapat"
+  delete:
+    title: "&cBu dükkancı silinsin mi?"
+    confirm:
+      name: "&a✔ Evet, sil"
+      lore: "&7Dükkancıyı ve tüm takaslarını kalıcı olarak siler."
+    cancel:
+      name: "&c✘ İptal"
+      lore: "&7Düzenleyiciye geri dön."
+    info:
+      name: "&eDükkancıyı sil"
+      shop: "&7Dükkan: &f{name}"
+      trades: "&7Takaslar: &f{count}"
   equipment:
     title: "&8Ekipmanı Düzenle"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "Bebek"
     next-page: "&6Sonraki Sayfa"
     prev-page: "&6Önceki Sayfa"
+    current-value: "&7Mevcut: &f{value}"
+    none: "Yok"
+    horse-armor:
+      name: "&aAt zırhını seç"
+      lore: "&dAtın zırhını değiştirir"
+    horse-style:
+      name: "&aAt desenini seç"
+      lore: "&dAtın tüy desenini değiştirir"
+    horse-color:
+      name: "&aAt rengini seç"
+      lore: "&dAtın rengini değiştirir"
+    saddle:
+      name: "&aEyeri aç/kapat"
+      lore: "&dMob'un eyerini ekler veya kaldırır"
+      "on": "Açık"
+      "off": "Kapalı"
+    oxidation:
+      name: "&aOksidasyon seviyesini seç"
+      lore: "&dBakır golemin oksidasyon seviyesini değiştirir"
     badge:
       name: "&eKöylü rozet rengini seç"
       current: "&7Şu an: {badge} &7(Seviye {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6Satıcı"
     title: "{name} &7(Sayfa {page}/{pages})"
     select-first: "&7Önce bir ticaret seç"
+    back: "&7← Geri"
+    confirm-title: "{name}"
     previous: "&6« Önceki"
+    arrow: "&7"
     next: "&6Sonraki »"
     required: "&7Gerekli: &f{amount}"
     missing: "&cYeterli eşyan yok!"

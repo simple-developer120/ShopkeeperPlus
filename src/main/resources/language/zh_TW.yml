@@ -27,6 +27,7 @@ command:
   invalid-type: "&c無效的實體類型！"
   cannot-be-shopkeeper: "&c此實體無法成為商人！"
   type-changed: "&a已將類型更改為 {type} 並重新生成！"
+  spawn-failed: "&c無法生成 {type}。和平難度下無法建立敵對生物。"
   moved: "&a商人 '{name}' 已移動到你的位置！"
   renamed: "&a商人已重新命名為：{name}"
   renamed-file: "&7檔案：&f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&a村民類型：{value}"
   baby-mode: "&d幼年模式！"
   adult-mode: "&d成年模式！"
+  items-returned: "&e未完成交易中的物品已退還到你的背包。"
+  horse-armor-changed: "&a馬鎧：&f{value}"
+  horse-style-changed: "&a馬的花紋：&f{value}"
+  horse-color-changed: "&a馬的顏色：&f{value}"
+  saddle-on: "&a已新增馬鞍！"
+  saddle-off: "&c已移除馬鞍！"
+  oxidation-changed: "&a氧化程度：&f{value}"
   deleted: "&c商人已刪除！"
   page-saved: "&a第 {page} 頁已儲存 &7(&a+{added} &7新增，&e~{updated} &7更新，&c-{removed} &7移除)"
   name-cancelled: "&c已取消更改名稱。"
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&c關閉"
+  delete:
+    title: "&c要刪除這個商人嗎？"
+    confirm:
+      name: "&a✔ 確認刪除"
+      lore: "&7將永久刪除該商人及其所有交易。"
+    cancel:
+      name: "&c✘ 取消"
+      lore: "&7返回編輯器。"
+    info:
+      name: "&e刪除商人"
+      shop: "&7商店：&f{name}"
+      trades: "&7交易數：&f{count}"
   equipment:
     title: "&8編輯裝備"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "幼年"
     next-page: "&6下一頁"
     prev-page: "&6上一頁"
+    current-value: "&7目前：&f{value}"
+    none: "無"
+    horse-armor:
+      name: "&a選擇馬鎧"
+      lore: "&d更改馬的護甲"
+    horse-style:
+      name: "&a選擇馬的花紋"
+      lore: "&d更改馬的毛色花紋"
+    horse-color:
+      name: "&a選擇馬的顏色"
+      lore: "&d更改馬的顏色"
+    saddle:
+      name: "&a切換馬鞍"
+      lore: "&d切換生物的馬鞍"
+      "on": "有"
+      "off": "無"
+    oxidation:
+      name: "&a選擇氧化程度"
+      lore: "&d更改銅傀儡的氧化程度"
     badge:
       name: "&e選擇村民徽章顏色"
       current: "&7目前：{badge} &7(等級 {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6商人"
     title: "{name} &7(第 {page}/{pages} 頁)"
     select-first: "&7請先選擇一項交易"
+    back: "&7← 返回"
+    confirm-title: "{name}"
     previous: "&6« 上一頁"
+    arrow: "&7"
     next: "&6下一頁 »"
     required: "&7需要：&f{amount}"
     missing: "&c你的數量不足！"

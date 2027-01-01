@@ -27,6 +27,7 @@ command:
   invalid-type: "&c无效的实体类型！"
   cannot-be-shopkeeper: "&c该实体不能作为商人！"
   type-changed: "&a已将类型更改为 {type} 并重新生成！"
+  spawn-failed: "&c无法生成 {type}。和平难度下无法创建敌对生物。"
   moved: "&a商人 '{name}' 已移动到你的位置！"
   renamed: "&a商人已重命名为：{name}"
   renamed-file: "&7文件：&f{file}.yml"
@@ -67,6 +68,13 @@ editor:
   villager-type-changed: "&a村民类型：{value}"
   baby-mode: "&d幼年模式！"
   adult-mode: "&d成年模式！"
+  items-returned: "&e未完成交易中的物品已退回到你的背包。"
+  horse-armor-changed: "&a马铠：&f{value}"
+  horse-style-changed: "&a马的花纹：&f{value}"
+  horse-color-changed: "&a马的颜色：&f{value}"
+  saddle-on: "&a已添加马鞍！"
+  saddle-off: "&c已移除马鞍！"
+  oxidation-changed: "&a氧化程度：&f{value}"
   deleted: "&c商人已删除！"
   page-saved: "&a第 {page} 页已保存 &7(&a+{added} &7新增，&e~{updated} &7更新，&c-{removed} &7移除)"
   name-cancelled: "&c已取消更改名称。"
@@ -84,6 +92,18 @@ teleport:
 
 gui:
   close: "&c关闭"
+  delete:
+    title: "&c要删除这个商人吗？"
+    confirm:
+      name: "&a✔ 确认删除"
+      lore: "&7将永久删除该商人及其所有交易。"
+    cancel:
+      name: "&c✘ 取消"
+      lore: "&7返回编辑器。"
+    info:
+      name: "&e删除商人"
+      shop: "&7商店：&f{name}"
+      trades: "&7交易数：&f{count}"
   equipment:
     title: "&8编辑装备"
   editor:
@@ -107,6 +127,25 @@ gui:
       baby: "幼年"
     next-page: "&6下一页"
     prev-page: "&6上一页"
+    current-value: "&7当前：&f{value}"
+    none: "无"
+    horse-armor:
+      name: "&a选择马铠"
+      lore: "&d更改马的护甲"
+    horse-style:
+      name: "&a选择马的花纹"
+      lore: "&d更改马的毛色花纹"
+    horse-color:
+      name: "&a选择马的颜色"
+      lore: "&d更改马的颜色"
+    saddle:
+      name: "&a切换马鞍"
+      lore: "&d切换生物的马鞍"
+      "on": "有"
+      "off": "无"
+    oxidation:
+      name: "&a选择氧化程度"
+      lore: "&d更改铜傀儡的氧化程度"
     badge:
       name: "&e选择村民徽章颜色"
       current: "&7当前：{badge} &7(等级 {level})"
@@ -125,7 +164,10 @@ gui:
     default-name: "&6商人"
     title: "{name} &7(第 {page}/{pages} 页)"
     select-first: "&7请先选择一项交易"
+    back: "&7← 返回"
+    confirm-title: "{name}"
     previous: "&6« 上一页"
+    arrow: "&7"
     next: "&6下一页 »"
     required: "&7需要：&f{amount}"
     missing: "&c你的数量不足！"
