@@ -6,6 +6,9 @@ import de.shop.data.ShopDataManager;
 import de.shop.lang.Lang;
 import de.shop.lang.LanguageManager;
 import de.shop.listeners.ShopEditorListener;
+import de.shop.platform.Platform;
+import de.shop.util.MobExtras;
+import de.shop.util.ShopEntityDefaults;
 import org.bukkit.*;
 import org.bukkit.command.*;
 import org.bukkit.entity.*;
@@ -165,8 +168,10 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
         if (data == null) { Lang.send(player, "command.not-found", "name", name); return; }
         if (data.getLocation() == null) { Lang.send(player, "command.no-location"); return; }
 
-        player.teleport(data.getLocation());
-        Lang.send(player, "command.teleported", "name", name);
+        // Folia forbids synchronous teleports: the adapter uses teleportAsync there.
+        final String shopName = name;
+        plugin.scheduler().teleport(player, data.getLocation().clone())
+                .thenRun(() -> Lang.send(player, "command.teleported", "name", shopName));
     }
 
     private void changeType(Player player, String name, String typeStr) {
@@ -180,14 +185,11 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
 
         if (!isValidShopEntity(type)) { Lang.send(player, "command.cannot-be-shopkeeper"); return; }
 
-        if (data.getEntityUuid() != null) {
-            Entity old = Bukkit.getEntity(data.getEntityUuid());
-            if (old != null) old.remove();
-        }
-
         data.setEntityType(type);
-        plugin.getShopDataManager().spawnEntity(data);
-        Lang.send(player, "command.type-changed", "type", type.name());
+        final String typeName = type.name();
+        // Removes the old entity on its own thread, then spawns the new one where the shop is.
+        plugin.getShopDataManager().respawnReplacing(data,
+                () -> Lang.send(player, "command.type-changed", "type", typeName));
     }
 
     private void moveHere(Player player, String name) {
@@ -195,14 +197,10 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
         ShopData data = plugin.getShopDataManager().getByName(name);
         if (data == null) { Lang.send(player, "command.not-found", "name", name); return; }
 
-        if (data.getEntityUuid() != null) {
-            Entity old = Bukkit.getEntity(data.getEntityUuid());
-            if (old != null) old.remove();
-        }
-
         data.setLocation(player.getLocation());
-        plugin.getShopDataManager().spawnEntity(data);
-        Lang.send(player, "command.moved", "name", name);
+        final String shopName = name;
+        plugin.getShopDataManager().respawnReplacing(data,
+                () -> Lang.send(player, "command.moved", "name", shopName));
     }
 
     private void renameShopkeeper(Player player, String name, String newName) {
@@ -216,8 +214,10 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
         if (data.getEntityUuid() != null) {
             Entity e = Bukkit.getEntity(data.getEntityUuid());
             if (e instanceof Mob mob) {
-                mob.setCustomName(colored);
-                mob.setCustomNameVisible(false);
+                plugin.scheduler().runOnEntity(mob, () -> {
+                    mob.setCustomName(colored);
+                    mob.setCustomNameVisible(false);
+                }, null);
             }
         }
 
@@ -236,7 +236,7 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
 
         if (data.getEntityUuid() != null) {
             Entity entity = Bukkit.getEntity(data.getEntityUuid());
-            if (entity != null) entity.remove();
+            if (entity != null) plugin.scheduler().runOnEntity(entity, entity::remove, null);
         }
 
         plugin.getShopDataManager().delete(data);
@@ -245,8 +245,21 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
 
     private void spawnShopkeeper(Player player, EntityType type) {
         Location loc = player.getLocation();
-        Entity entity = player.getWorld().spawnEntity(loc, type, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM);
+        Entity entity;
+        try {
+            entity = Platform.spawnEntity(player.getWorld(), loc, type);
+        } catch (Throwable t) {
+            // e.g. hostile mobs cannot be created while the difficulty is Peaceful
+            plugin.getLogger().warning("Could not spawn " + type + ": " + t);
+            entity = null;
+        }
+        if (entity == null) {
+            Lang.send(player, "command.spawn-failed", "type", type.name());
+            return;
+        }
         entity.setPersistent(true);
+        // Vanilla spawn gear must not mix with what the owner configures in the Equipment GUI.
+        ShopEntityDefaults.clearVanillaEquipment(entity);
         ShopEditorListener.markAsShopkeeper(entity, plugin);
 
         if (entity instanceof Mob mob) {
@@ -260,7 +273,7 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
             mob.setRemoveWhenFarAway(false);
 
             if (mob instanceof org.bukkit.entity.ZombieVillager zv) {
-                zv.setShouldBurnInDay(false);
+                Platform.preventDaylightBurning(zv);
                 zv.setCanBreakDoors(false);
             }
         }
@@ -273,6 +286,8 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
         if (entity instanceof org.bukkit.entity.Ageable ageable) {
             ageable.setAdult();
         }
+
+        ShopEntityDefaults.lockDown(entity);
 
         List<MerchantRecipe> recipes = new ArrayList<>();
         MerchantRecipe r1 = new MerchantRecipe(new ItemStack(Material.DIAMOND_SWORD), Integer.MAX_VALUE);
@@ -296,6 +311,7 @@ public class ShopKeepCommand implements CommandExecutor, TabCompleter {
         data.setRecipes(recipes);
         data.setCurrentPage(0);
         data.setCustomName(null);
+        MobExtras.applyOrCapture(entity, data);
 
         plugin.getShopDataManager().save(data);
         plugin.getShopDataManager().register(data);
