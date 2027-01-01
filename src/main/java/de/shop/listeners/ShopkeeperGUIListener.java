@@ -120,11 +120,12 @@ public class ShopkeeperGUIListener implements Listener {
      * player still has that same GUI open: spam-clicking or closing in between must not re-trigger it.
      */
     private void later(Player player, Inventory fromGui, Runnable action) {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        // Player-bound work: runs on the player's own thread (region thread on Folia).
+        plugin.scheduler().runOnEntityLater(player, () -> {
             if (!player.isOnline()) return;
             if (!ShopkeeperGUI.isShopInventory(player, fromGui)) return;
             action.run();
-        });
+        }, null, 1L);
     }
 
     /** Dragging the cursor over GUI slots would place/replace items inside the shop GUI. */

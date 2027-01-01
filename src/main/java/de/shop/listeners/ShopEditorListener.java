@@ -7,12 +7,15 @@ import de.shop.gui.EditorGuiHolder;
 import de.shop.gui.ShopkeeperGUI;
 import de.shop.lang.Lang;
 import de.shop.util.GuiItemUtil;
+import de.shop.util.MobExtras;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.AbstractHorse;
 import org.bukkit.entity.Ageable;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Horse;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
@@ -87,9 +90,46 @@ public class ShopEditorListener implements Listener {
         ShopkeeperGUI.open(player, data, 0);
     }
 
+    /** Entity state the editor GUI displays. Read on the entity's thread, used on the player's thread. */
+    private record EntityView(Villager.Profession profession, Villager.Type villagerType, Boolean adult,
+                              String horseColor, String horseStyle, String horseArmor, boolean saddle,
+                              String oxidation) {}
+
     public void openEditorGUI(Player player, Entity entity) {
         plugin.getEditorGUIListener().setEditingEntity(player, entity);
 
+        // The entity and the player can be owned by different threads on Folia: read the entity's state
+        // where it lives, then build and open the inventory on the player's thread.
+        plugin.scheduler().runOnEntity(entity, () -> {
+            Villager.Profession profession = null;
+            Villager.Type villagerType = null;
+            Boolean adult = null;
+            if (entity instanceof Villager v) {
+                profession = v.getProfession();
+                villagerType = v.getVillagerType();
+            } else if (entity instanceof ZombieVillager zv) {
+                profession = zv.getVillagerProfession();
+            }
+            if (entity instanceof Ageable ageable) adult = ageable.isAdult();
+
+            String horseColor = null, horseStyle = null, horseArmor = null, oxidation = null;
+            boolean saddle = false;
+            if (entity instanceof Horse horse) {
+                horseColor = MobExtras.horseColor(horse);
+                horseStyle = MobExtras.horseStyle(horse);
+                horseArmor = MobExtras.horseArmor(horse);
+            }
+            if (entity instanceof AbstractHorse abstractHorse) saddle = MobExtras.hasSaddle(abstractHorse);
+            if (MobExtras.isCopperGolem(entity)) oxidation = MobExtras.oxidation(entity);
+
+            EntityView view = new EntityView(profession, villagerType, adult,
+                    horseColor, horseStyle, horseArmor, saddle, oxidation);
+            plugin.scheduler().runOnEntity(player, () -> buildEditorGUI(player, entity, view), null);
+        }, () -> plugin.scheduler().runOnEntity(player,
+                () -> Lang.send(player, "general.shopkeeper-not-found"), null));
+    }
+
+    private void buildEditorGUI(Player player, Entity entity, EntityView view) {
         int currentPage = plugin.getPaginationManager().getPage(player);
         EditorGuiHolder holder = new EditorGuiHolder();
         Inventory gui = Bukkit.createInventory(holder, 45,
@@ -118,7 +158,9 @@ public class ShopEditorListener implements Listener {
             }
         }
         
-        gui.setItem(EditorGUIListener.SLOT_ARMOR, item(Material.ARMOR_STAND, Lang.tr(player, "gui.editor.equipment.name"), Lang.tr(player, "gui.editor.equipment.lore")));
+        if (!(entity instanceof AbstractHorse)) {
+            gui.setItem(EditorGUIListener.SLOT_ARMOR, item(Material.ARMOR_STAND, Lang.tr(player, "gui.editor.equipment.name"), Lang.tr(player, "gui.editor.equipment.lore")));
+        }
 
         boolean isOpen = data != null && data.isTradesOpen();
         Material bannerMat = isOpen ? Material.GREEN_BANNER : Material.RED_BANNER;
@@ -138,21 +180,55 @@ public class ShopEditorListener implements Listener {
             int badgeLevel = (data != null) ? data.getVillagerLevel() : 1;
             gui.setItem(EditorGUIListener.SLOT_BADGE, getBadgeColorItem(player, badgeLevel));
             
-            Villager v = (Villager) entity;
-            gui.setItem(EditorGUIListener.SLOT_PROFESSION, getProfessionItem(player, v.getProfession()));
-            gui.setItem(EditorGUIListener.SLOT_TYPE, getTypeItem(player, v.getVillagerType()));
+            gui.setItem(EditorGUIListener.SLOT_PROFESSION, getProfessionItem(player, view.profession()));
+            gui.setItem(EditorGUIListener.SLOT_TYPE, getTypeItem(player, view.villagerType()));
         } 
         else if (entity instanceof ZombieVillager) {
-            ZombieVillager zv = (ZombieVillager) entity;
-            gui.setItem(EditorGUIListener.SLOT_PROFESSION, getProfessionItem(player, zv.getVillagerProfession()));
+            gui.setItem(EditorGUIListener.SLOT_PROFESSION, getProfessionItem(player, view.profession()));
         }
 
         // ✅ نمایش دکمه بچه فقط برای موجوداتی که Ageable هستند (مثل Creeper, Cow, Pig و...)
         if (entity instanceof Ageable) {
-            Ageable ageable = (Ageable) entity;
+            boolean adult = view.adult() == null || view.adult();
             gui.setItem(EditorGUIListener.SLOT_BABY, item(Material.EGG, Lang.tr(player, "gui.editor.baby.name"),
                 Lang.tr(player, "gui.editor.baby.current", "state",
-                        Lang.tr(player, ageable.isAdult() ? "gui.editor.baby.adult" : "gui.editor.baby.baby"))));
+                        Lang.tr(player, adult ? "gui.editor.baby.adult" : "gui.editor.baby.baby"))));
+        }
+
+        // ---- horse: saddle (all horse-like mobs), colour / style / armor (horse only)
+        if (entity instanceof AbstractHorse) {
+            gui.setItem(EditorGUIListener.SLOT_SADDLE, item(Material.SADDLE, Lang.tr(player, "gui.editor.saddle.name"),
+                    Lang.tr(player, "gui.editor.saddle.lore"),
+                    Lang.tr(player, "gui.editor.current-value", "value",
+                            Lang.tr(player, view.saddle() ? "gui.editor.saddle.on" : "gui.editor.saddle.off"))));
+        }
+        if (entity instanceof Horse) {
+            String color = view.horseColor() != null ? view.horseColor() : "?";
+            ItemStack colorItem = item(MobExtras.horseColorIcon(color), Lang.tr(player, "gui.editor.horse-color.name"),
+                    Lang.tr(player, "gui.editor.horse-color.lore"),
+                    Lang.tr(player, "gui.editor.current-value", "value", color));
+            gui.setItem(EditorGUIListener.SLOT_HORSE_COLOR, colorItem);
+
+            String style = view.horseStyle() != null ? view.horseStyle() : "?";
+            gui.setItem(EditorGUIListener.SLOT_HORSE_STYLE, item(Material.PAPER, Lang.tr(player, "gui.editor.horse-style.name"),
+                    Lang.tr(player, "gui.editor.horse-style.lore"),
+                    Lang.tr(player, "gui.editor.current-value", "value", style)));
+
+            String armor = view.horseArmor() != null ? view.horseArmor() : MobExtras.NONE;
+            Material armorMat = MobExtras.NONE.equals(armor) ? null : Material.matchMaterial(armor);
+            String armorLabel = armorMat == null ? Lang.tr(player, "gui.editor.none") : armor;
+            gui.setItem(EditorGUIListener.SLOT_HORSE_ARMOR, item(armorMat != null ? armorMat : Material.BARRIER,
+                    Lang.tr(player, "gui.editor.horse-armor.name"),
+                    Lang.tr(player, "gui.editor.horse-armor.lore"),
+                    Lang.tr(player, "gui.editor.current-value", "value", armorLabel)));
+        }
+
+        // ---- copper golem: oxidation (only if this server's API can read it)
+        if (MobExtras.isCopperGolem(entity) && view.oxidation() != null) {
+            gui.setItem(EditorGUIListener.SLOT_OXIDATION, item(MobExtras.oxidationIcon(view.oxidation()),
+                    Lang.tr(player, "gui.editor.oxidation.name"),
+                    Lang.tr(player, "gui.editor.oxidation.lore"),
+                    Lang.tr(player, "gui.editor.current-value", "value", view.oxidation())));
         }
 
         if (currentPage < EditorGUIListener.MAX_PAGES - 1) gui.setItem(EditorGUIListener.SLOT_NEXT_PAGE, item(Material.ARROW, Lang.tr(player, "gui.editor.next-page")));
@@ -241,6 +317,17 @@ public class ShopEditorListener implements Listener {
             item.setItemMeta(meta);
         }
         return GuiItemUtil.mark(item);
+    }
+
+    /** Same as {@link #item(Material, String, String...)} but starts from a ready-made stack (e.g. dyed armor). */
+    private ItemStack item(ItemStack base, String name, String... lore) {
+        ItemStack stack = base.clone();
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null) return GuiItemUtil.mark(stack);
+        meta.setDisplayName(name);
+        if (lore.length > 0) meta.setLore(Arrays.asList(lore));
+        stack.setItemMeta(meta);
+        return GuiItemUtil.mark(stack);
     }
 
     private ItemStack item(Material material, String name, String... lore) {

@@ -20,7 +20,7 @@ import java.util.UUID;
 public class EquipmentGUIListener implements Listener {
 
     private final VillagerShop plugin;
-    private final Map<UUID, UUID> editingEntity = new java.util.HashMap<>();
+    private final Map<UUID, UUID> editingEntity = new java.util.concurrent.ConcurrentHashMap<>();
 
     public EquipmentGUIListener(VillagerShop plugin) {
         this.plugin = plugin;
@@ -63,19 +63,32 @@ public class EquipmentGUIListener implements Listener {
         if (uuid == null) return;
 
         Entity entity = Bukkit.getEntity(uuid);
-        if (entity == null || entity.isDead()) return;
+        if (entity == null) return;
 
+        // Snapshot the GUI now (player thread); apply it on the entity's own thread.
         Inventory inv = event.getView().getTopInventory();
+        final ItemStack[] items = new ItemStack[6];
+        for (int i = 0; i <= 5; i++) {
+            ItemStack item = inv.getItem(i);
+            items[i] = item == null ? null : item.clone();
+        }
+
+        plugin.scheduler().runOnEntity(entity, () -> applyEquipment(entity, uuid, items), null);
+    }
+
+    /** Runs on the thread that owns the entity. */
+    private void applyEquipment(Entity entity, UUID uuid, ItemStack[] items) {
+        if (entity.isDead()) return;
 
         if (entity instanceof org.bukkit.entity.LivingEntity living) {
             org.bukkit.inventory.EntityEquipment eq = living.getEquipment();
             if (eq != null) {
-                eq.setHelmet(inv.getItem(EquipmentGUI.SLOT_HELMET));
-                eq.setChestplate(inv.getItem(EquipmentGUI.SLOT_CHEST));
-                eq.setLeggings(inv.getItem(EquipmentGUI.SLOT_LEGS));
-                eq.setBoots(inv.getItem(EquipmentGUI.SLOT_BOOTS));
-                eq.setItemInMainHand(inv.getItem(EquipmentGUI.SLOT_MAIN_HAND));
-                eq.setItemInOffHand(inv.getItem(EquipmentGUI.SLOT_OFF_HAND));
+                eq.setHelmet(items[EquipmentGUI.SLOT_HELMET]);
+                eq.setChestplate(items[EquipmentGUI.SLOT_CHEST]);
+                eq.setLeggings(items[EquipmentGUI.SLOT_LEGS]);
+                eq.setBoots(items[EquipmentGUI.SLOT_BOOTS]);
+                eq.setItemInMainHand(items[EquipmentGUI.SLOT_MAIN_HAND]);
+                eq.setItemInOffHand(items[EquipmentGUI.SLOT_OFF_HAND]);
             }
         }
 
@@ -83,7 +96,7 @@ public class EquipmentGUIListener implements Listener {
         if (data != null) {
             data.getEquipment().clear();
             for (int i = 0; i <= 5; i++) {
-                ItemStack item = inv.getItem(i);
+                ItemStack item = items[i];
                 if (item != null && !item.getType().isAir()) {
                     org.bukkit.inventory.EquipmentSlot eqSlot = switch (i) {
                         case 0 -> org.bukkit.inventory.EquipmentSlot.HEAD;

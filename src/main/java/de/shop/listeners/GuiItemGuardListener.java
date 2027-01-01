@@ -34,13 +34,13 @@ public class GuiItemGuardListener implements Listener {
     }
 
     private void purgeSoon(Player player) {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        plugin.scheduler().runOnEntityLater(player, () -> {
             if (!player.isOnline()) return;
             int n = GuiItemUtil.purge(player);
             if (n > 0) {
                 plugin.getLogger().warning("Removed " + n + " leaked GUI display item(s) from " + player.getName());
             }
-        });
+        }, null, 1L);
     }
 
     private static boolean isEditor(Inventory inv) { return EditorGuiHolder.is(inv); }
@@ -107,7 +107,7 @@ public class GuiItemGuardListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> purgeSoon(player), 20L);
+        plugin.scheduler().runOnEntityLater(player, () -> purgeSoon(player), null, 20L);
     }
 
     @EventHandler(priority = EventPriority.HIGH)

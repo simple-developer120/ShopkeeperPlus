@@ -17,14 +17,15 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.util.RayTraceResult;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class TeleportListener implements Listener {
 
     private final VillagerShop plugin;
-    private final Map<UUID, UUID> awaitingTeleport = new HashMap<>();
+    /** Interact events of different players run on different region threads on Folia. */
+    private final Map<UUID, UUID> awaitingTeleport = new ConcurrentHashMap<>();
 
     public TeleportListener(VillagerShop plugin) {
         this.plugin = plugin;
@@ -53,28 +54,38 @@ public class TeleportListener implements Listener {
 
             UUID shopkeeperUuid = awaitingTeleport.get(player.getUniqueId());
             Entity found = Bukkit.getEntity(shopkeeperUuid);
-            if (found == null || found.isDead()) {
+            if (found == null) {
                 Lang.send(player, "general.shopkeeper-not-found");
                 cancelTeleportMode(player);
                 return;
             }
 
+            // Ray tracing belongs to the player's thread (this event runs on it).
             Location target = getLookedAtLocation(player, 10);
             if (target == null) {
                 Lang.send(player, "teleport.no-target");
                 return;
             }
 
-            found.teleport(target);
-
-            ShopData data = plugin.getShopDataManager().getByEntity(found.getUniqueId());
-            if (data != null) {
-                data.setLocation(target);
-                plugin.getShopDataManager().save(data);
-            }
-
-            Lang.send(player, "teleport.done");
+            // The shopkeeper may be owned by another region than the player: move it on ITS thread,
+            // with the platform's teleport (asynchronous on Folia).
             cancelTeleportMode(player);
+            final Location destination = target;
+            plugin.scheduler().runOnEntity(found, () -> {
+                if (found.isDead()) {
+                    Lang.send(player, "general.shopkeeper-not-found");
+                    return;
+                }
+
+                plugin.scheduler().teleport(found, destination).thenAccept(ok -> {
+                    ShopData data = plugin.getShopDataManager().getByEntity(shopkeeperUuid);
+                    if (data != null) {
+                        data.setLocation(destination);
+                        plugin.getShopDataManager().save(data);
+                    }
+                    Lang.send(player, "teleport.done");
+                });
+            }, () -> Lang.send(player, "general.shopkeeper-not-found"));
             return;
         }
 
