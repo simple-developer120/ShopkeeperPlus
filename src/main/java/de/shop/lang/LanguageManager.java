@@ -1,6 +1,7 @@
 package de.shop.lang;
 
 import de.shop.VillagerShop;
+import de.shop.platform.Platform;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -192,7 +193,7 @@ public final class LanguageManager {
 
     /** Auto-detection: client language for players, JVM/system language for the console. */
     public String detect(CommandSender sender) {
-        Locale locale = (sender instanceof Player p) ? p.locale() : Locale.getDefault();
+        Locale locale = (sender instanceof Player p) ? Platform.localeOf(p) : Locale.getDefault();
         String code = matchLocale(locale);
         return code != null ? code : FALLBACK;
     }
