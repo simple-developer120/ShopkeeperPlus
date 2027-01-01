@@ -2,7 +2,9 @@ package de.shop.data;
 
 import de.shop.VillagerShop;
 import de.shop.listeners.ShopEditorListener;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import de.shop.platform.Platform;
+import de.shop.util.MobExtras;
+import de.shop.util.ShopEntityDefaults;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -24,6 +26,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ShopDataManager {
 
@@ -31,7 +34,11 @@ public class ShopDataManager {
 
     private final VillagerShop plugin;
     private final File dataFolder;
-    private final Map<String, ShopData> shops = new LinkedHashMap<>();
+    /** Accessed from command threads, region threads and the global thread: always lock on this map. */
+    private final Map<String, ShopData> shops = Collections.synchronizedMap(new LinkedHashMap<>());
+    /** Shops that currently have a respawn task queued (at most one in flight per shop). */
+    private final Map<String, Long> respawnPending = new ConcurrentHashMap<>();
+    private static final long RESPAWN_PENDING_TIMEOUT_MS = 20_000L;
     private final Random random = new Random();
 
     public ShopDataManager(VillagerShop plugin) {
@@ -68,6 +75,7 @@ public class ShopDataManager {
     }
 
 public void save(ShopData data) {
+  synchronized (data) {
     File file = new File(dataFolder, data.getFileName() + ".yml");
     YamlConfiguration cfg = new YamlConfiguration();
 
@@ -91,6 +99,12 @@ public void save(ShopData data) {
     }
 
     cfg.set("currentPage", data.getCurrentPage());
+
+    cfg.set("horse.color", data.getHorseColor());
+    cfg.set("horse.style", data.getHorseStyle());
+    cfg.set("horse.armor", data.getHorseArmor());
+    cfg.set("horse.saddle", data.hasSaddle() ? Boolean.TRUE : null);
+    cfg.set("copper.oxidation", data.getCopperOxidation());
 
     List<Map<String, Object>> tradeList = new ArrayList<>();
     for (MerchantRecipe recipe : data.getRecipes()) {
@@ -116,6 +130,7 @@ public void save(ShopData data) {
     } catch (IOException e) {
         plugin.getLogger().severe("Failed to save " + file.getName() + ": " + e.getMessage());
     }
+  }
 }
 
     public void delete(ShopData data) {
@@ -129,17 +144,19 @@ public void save(ShopData data) {
         if (sanitized.isEmpty()) return false;
         if (sanitized.equals(data.getFileName())) return true;
 
-        if (shops.containsKey(sanitized)) {
-            sanitized = sanitized + "_" + (System.currentTimeMillis() % 1000);
-            if (shops.containsKey(sanitized)) return false;
+        String oldFileName;
+        synchronized (shops) {
+            if (shops.containsKey(sanitized)) {
+                sanitized = sanitized + "_" + (System.currentTimeMillis() % 1000);
+                if (shops.containsKey(sanitized)) return false;
+            }
+
+            oldFileName = data.getFileName();
+            shops.remove(oldFileName);
+            data.setFileName(sanitized);
+            shops.put(sanitized, data);
         }
-
-        String oldFileName = data.getFileName();
         File oldFile = new File(dataFolder, oldFileName + ".yml");
-
-        shops.remove(oldFileName);
-        data.setFileName(sanitized);
-        shops.put(sanitized, data);
 
         save(data);
         if (oldFile.exists()) oldFile.delete();
@@ -155,6 +172,26 @@ public void save(ShopData data) {
             String fileName = file.getName().replace(".yml", "");
             ShopData data = loadFromFile(fileName, file);
             if (data != null) shops.put(fileName, data);
+        }
+    }
+
+    /**
+     * Some stored items could not be read (typically data written by another server software or a
+     * different Minecraft version). Those trades are skipped, and since the shop is saved again later,
+     * the original file is copied once so nothing is lost for good.
+     */
+    private void backupUnreadable(File file, String fileName, int count) {
+        File backup = new File(dataFolder, fileName + ".yml.unreadable.bak");
+        try {
+            if (!backup.exists()) {
+                java.nio.file.Files.copy(file.toPath(), backup.toPath());
+            }
+            plugin.getLogger().warning("Shop '" + fileName + "': " + count + " item(s)/trade(s) could not be read "
+                    + "and were skipped (saved by a different server software or version?). "
+                    + "The original file was kept as " + backup.getName() + ".");
+        } catch (IOException e) {
+            plugin.getLogger().warning("Shop '" + fileName + "': " + count + " item(s)/trade(s) could not be read "
+                    + "and were skipped. Backup failed: " + e.getMessage());
         }
     }
 
@@ -195,11 +232,20 @@ public void save(ShopData data) {
 
         data.setCurrentPage(cfg.getInt("currentPage", 0));
 
+        data.setHorseColor(cfg.getString("horse.color"));
+        data.setHorseStyle(cfg.getString("horse.style"));
+        data.setHorseArmor(cfg.getString("horse.armor"));
+        data.setSaddle(cfg.getBoolean("horse.saddle", false));
+        data.setCopperOxidation(cfg.getString("copper.oxidation"));
+
+        int unreadable = 0;
+
         for (org.bukkit.inventory.EquipmentSlot slot : org.bukkit.inventory.EquipmentSlot.values()) {
             String b64 = cfg.getString("equipment." + slot.name());
             if (b64 != null) {
                 ItemStack item = itemFromBase64(b64);
                 if (item != null) data.getEquipment().put(slot, item);
+                else unreadable++;
             }
         }
         
@@ -209,13 +255,15 @@ public void save(ShopData data) {
             ItemStack result = null;
             if (raw.containsKey("resultBytes")) result = itemFromBase64((String) raw.get("resultBytes"));
             else if (raw.containsKey("result")) result = (ItemStack) raw.get("result");
-            if (result == null) continue;
+            if (result == null) { unreadable++; continue; }
 
             MerchantRecipe recipe = new MerchantRecipe(result, raw.get("maxUses") instanceof Integer i ? i : Integer.MAX_VALUE);
+            boolean broken = false;
             int idx = 0;
             while (raw.containsKey("ingredientBytes" + idx)) {
                 ItemStack ing = itemFromBase64((String) raw.get("ingredientBytes" + idx));
                 if (ing != null) recipe.addIngredient(ing);
+                else broken = true;
                 idx++;
             }
             if (idx == 0) {
@@ -226,36 +274,112 @@ public void save(ShopData data) {
                     idx++;
                 }
             }
+            // A trade whose price item cannot be read must NOT be loaded: with a missing ingredient it
+            // would silently become cheaper (or free).
+            if (broken) { unreadable++; continue; }
             recipes.add(recipe);
         }
+
+        if (unreadable > 0) backupUnreadable(file, fileName, unreadable);
         data.setRecipes(recipes);
         return data;
     }
 
+    /**
+     * Called from a global timer: only decides WHICH shops need a look and hands each one to the thread
+     * that owns its location. Nothing here touches a world or an entity directly (required on Folia).
+     */
     public void respawnMissing() {
-        Set<UUID> existingUuids = new HashSet<>();
-        for (World world : Bukkit.getWorlds()) {
-            for (Entity e : world.getEntities()) {
-                if (ShopEditorListener.isShopkeeper(e)) existingUuids.add(e.getUniqueId());
-            }
-        }
-        for (ShopData data : shops.values()) {
+        long now = System.currentTimeMillis();
+        for (ShopData data : getAll()) {
             Location loc = data.getLocation();
             if (loc == null || loc.getWorld() == null) continue;
-            if (!loc.getWorld().isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)) continue;
-            if (data.getEntityUuid() != null && existingUuids.contains(data.getEntityUuid())) continue;
-            spawnEntity(data);
+
+            boolean loaded;
+            try {
+                loaded = loc.getWorld().isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4);
+            } catch (Throwable t) {
+                loaded = true; // cannot tell from this thread: let the owning region thread decide
+            }
+            if (!loaded) continue;
+
+            String key = data.getFileName();
+            Long since = respawnPending.get(key);
+            if (since != null && now - since < RESPAWN_PENDING_TIMEOUT_MS) continue;
+            respawnPending.put(key, now);
+
+            final Location target = loc.clone();
+            plugin.scheduler().runAtLocation(target, () -> {
+                try {
+                    respawnIfMissing(data);
+                } catch (Throwable t) {
+                    plugin.getLogger().severe("Respawn error for " + data.getFileName() + ": " + t.getMessage());
+                } finally {
+                    respawnPending.remove(key);
+                }
+            });
         }
     }
 
-public void spawnEntity(ShopData data) {
+    /** Runs on the thread owning the shop location. */
+    private void respawnIfMissing(ShopData data) {
+        Location loc = data.getLocation();
+        if (loc == null || loc.getWorld() == null) return;
+        if (!loc.getWorld().isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)) return;
+
+        UUID uuid = data.getEntityUuid();
+        if (uuid != null) {
+            Entity existing = Bukkit.getEntity(uuid);
+            if (existing != null) {
+                // An entity with that UUID is loaded. If another region owns it we must not touch it.
+                if (!plugin.scheduler().isOwned(existing)) return;
+                if (existing.isValid() && ShopEditorListener.isShopkeeper(existing)) {
+                    MobExtras.keepStable(existing);
+                    return;
+                }
+            }
+        }
+        spawnEntityNow(data, null);
+    }
+
+    /**
+     * Removes the shop's current entity (if loaded) on its own thread and then spawns a fresh one at the
+     * stored location. {@code afterSpawn} (may be null) runs once the new entity exists.
+     */
+    public void respawnReplacing(ShopData data, Runnable afterSpawn) {
+        UUID old = data.getEntityUuid();
+        Entity oldEntity = old != null ? Bukkit.getEntity(old) : null;
+        Runnable spawn = () -> spawnEntity(data, afterSpawn);
+        if (oldEntity == null) {
+            spawn.run();
+            return;
+        }
+        plugin.scheduler().runOnEntity(oldEntity, () -> {
+            oldEntity.remove();
+            spawn.run();
+        }, spawn);
+    }
+
+    /** Spawns the shopkeeper entity on the thread that owns the stored location. */
+    public void spawnEntity(ShopData data) {
+        spawnEntity(data, null);
+    }
+
+    public void spawnEntity(ShopData data, Runnable afterSpawn) {
+        Location loc = data.getLocation();
+        if (loc == null || loc.getWorld() == null) return;
+        plugin.scheduler().runAtLocation(loc.clone(), () -> spawnEntityNow(data, afterSpawn));
+    }
+
+/** Must run on the thread that owns {@code data.getLocation()}. */
+private void spawnEntityNow(ShopData data, Runnable afterSpawn) {
     Location loc = data.getLocation();
     if (loc == null || loc.getWorld() == null) return;
 
     EntityType type = data.getEntityType() != null ? data.getEntityType() : EntityType.VILLAGER;
 
     try {
-        Entity entity = loc.getWorld().spawnEntity(loc, type, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM);
+        Entity entity = Platform.spawnEntity(loc.getWorld(), loc, type);
         entity.setPersistent(true);
         ShopEditorListener.markAsShopkeeper(entity, plugin);
 
@@ -271,11 +395,14 @@ public void spawnEntity(ShopData data) {
             mob.setRemoveWhenFarAway(false);
             
             if (mob instanceof ZombieVillager zv) {
-                zv.setShouldBurnInDay(false);
+                Platform.preventDaylightBurning(zv);
                 zv.setCanBreakDoors(false);
             }
         }
         
+        // Vanilla spawn gear (random armor, weapons) must not mix with what the owner configured.
+        ShopEntityDefaults.clearVanillaEquipment(entity);
+
         if (entity instanceof org.bukkit.entity.LivingEntity living && !(entity instanceof org.bukkit.entity.WanderingTrader)) {
             org.bukkit.inventory.EntityEquipment eq = living.getEquipment();
             if (eq != null) {
@@ -314,12 +441,17 @@ public void spawnEntity(ShopData data) {
             else ageable.setAdult();
         }
         
+        // Horse armor/style/color/saddle, copper golem oxidation (captured on first spawn)
+        MobExtras.applyOrCapture(entity, data);
+
+        ShopEntityDefaults.lockDown(entity);
+
         if (entity instanceof Merchant merchant) {
             merchant.setRecipes(data.getRecipes());
         }
         
         if (entity instanceof org.bukkit.entity.WanderingTrader wt) {
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            plugin.scheduler().runOnEntityLater(wt, () -> {
                 if (wt.isDead()) return;
                 org.bukkit.inventory.EntityEquipment equipment = wt.getEquipment();
                 if (equipment != null) {
@@ -330,20 +462,25 @@ public void spawnEntity(ShopData data) {
                     ItemStack offHand = data.getEquipment().get(org.bukkit.inventory.EquipmentSlot.OFF_HAND);
                     if (offHand != null && !offHand.getType().isAir()) equipment.setItemInOffHand(offHand);
                 }
-            });
+            }, null, 1L);
         }
 
         data.setEntityUuid(entity.getUniqueId());
         save(data);
+        if (afterSpawn != null) afterSpawn.run();
     } catch (Exception ex) {
-        plugin.getLogger().severe("Failed to spawn " + data.getFileName() + ": " + ex.getMessage());
+        String hint = loc.getWorld().getDifficulty() == org.bukkit.Difficulty.PEACEFUL
+                ? " (hostile mobs cannot exist while the difficulty is Peaceful)" : "";
+        plugin.getLogger().severe("Failed to spawn " + data.getFileName() + " (" + type + "): " + ex + hint);
     }
 }
 
     public ShopData getByEntity(UUID uuid) {
         if (uuid == null) return null;
-        for (ShopData data : shops.values()) {
-            if (uuid.equals(data.getEntityUuid())) return data;
+        synchronized (shops) {
+            for (ShopData data : shops.values()) {
+                if (uuid.equals(data.getEntityUuid())) return data;
+            }
         }
         return null;
     }
@@ -353,15 +490,11 @@ public void spawnEntity(ShopData data) {
         return shops.get(fileName);
     }
 
-    public Collection<String> getAllNames() { return new ArrayList<>(shops.keySet()); }
+    public Collection<String> getAllNames() { synchronized (shops) { return new ArrayList<>(shops.keySet()); } }
     public void register(ShopData data) { shops.put(data.getFileName(), data); }
-    public Collection<ShopData> getAll() { return shops.values(); }
+    /** A snapshot: safe to iterate while other threads add or remove shops. */
+    public Collection<ShopData> getAll() { synchronized (shops) { return new ArrayList<>(shops.values()); } }
 
-    public static net.kyori.adventure.text.Component nameToComponent(String name) {
-        String safe = name != null ? name : DEFAULT_NAME;
-        return LegacyComponentSerializer.legacySection().deserialize(safe);
-    }
-    
     private static String itemToBase64(ItemStack item) {
         if (item == null) return null;
         try {
