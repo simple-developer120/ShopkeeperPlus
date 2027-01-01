@@ -4,8 +4,6 @@
 
 **Convierte cualquier mob en una tienda totalmente personalizada.** Aldeanos, Comerciantes errantes, Aldeanos zombi, Zombis, Creepers, Vacas, Golems de hierro, Cerdos... si es un mob vivo que se puede generar, puede vender tus objetos. Cada tendero tiene sus propios intercambios ilimitados, equipo, nombre y aspecto, y no está limitado por el sistema de comerciantes de vanilla. Todo lo que ven los jugadores está **traducido a 11 idiomas** y se adapta al idioma del cliente de cada jugador.
 
-**[Descárgalo en Modrinth](https://modrinth.com/plugin/shopkeeperplus)**: ¡gracias a todos por casi 2000 descargas en el primer mes!
-
 ## Compatibilidad
 
 *   **Plataforma:** PaperMC (y forks como Purpur / Pufferfish)
