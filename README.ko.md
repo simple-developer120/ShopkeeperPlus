@@ -6,8 +6,8 @@
 
 ## 호환성
 
-*   **플랫폼:** PaperMC (Purpur / Pufferfish 등 포크 포함)
-*   **Minecraft 버전:** 1.20.5+ ~ 26.3+
+*   **플랫폼:** PaperMC (Purpur/spigot/folia/Pufferfish 등 포크 포함)
+*   **Minecraft 버전:** 1.20.5+ ~ 26.4.1+
 *   **Java 버전:** Java 21 이상 (Paper 26.1+에서는 Java 25 권장)
 
 ---
