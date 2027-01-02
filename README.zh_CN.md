@@ -6,7 +6,7 @@
 
 ## 兼容性
 
-*   **平台：** PaperMC（及 Purpur / Pufferfish 等分支）
+*   **平台：** PaperMC（及 Purpur/spigot/folia/Pufferfish 等分支）
 *   **Minecraft 版本：** 1.20.5+ 至 26.3+
 *   **Java 版本：** Java 21 或更高（Paper 26.1+ 推荐使用 Java 25）
 
