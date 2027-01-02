@@ -6,8 +6,8 @@
 
 ## 互換性
 
-*   **プラットフォーム:** PaperMC （Purpur / Pufferfish などのフォークを含む）
-*   **Minecraft バージョン:** 1.20.5+ ～ 26.3+
+*   **プラットフォーム:** PaperMC （Purpur/spigot/folia/Pufferfish などのフォークを含む）
+*   **Minecraft バージョン:** 1.20.5+ ～ 26.4.1+
 *   **Java バージョン:** Java 21 以上（Paper 26.1+ では Java 25 を推奨）
 
 ---
