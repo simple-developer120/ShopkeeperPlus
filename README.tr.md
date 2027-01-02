@@ -6,8 +6,8 @@
 
 ## Uyumluluk
 
-*   **Platform:** PaperMC (ve Purpur / Pufferfish gibi fork'lar)
-*   **Minecraft Sürümü:** 1.20.5+ ile 26.3+ arası
+*   **Platform:** PaperMC (ve Purpur/spigot/folia/Pufferfish gibi fork'lar)
+*   **Minecraft Sürümü:** 1.20.5+ ile 26.4.1+ arası
 *   **Java Sürümü:** Java 21 veya üzeri (Paper 26.1+ için Java 25 önerilir)
 
 ---
