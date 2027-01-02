@@ -6,7 +6,7 @@
 
 ## Compatibilidade
 
-*   **Plataforma:** PaperMC (e forks como Purpur / Pufferfish)
+*   **Plataforma:** PaperMC (e forks como Purpur/spigot/folia/Pufferfish)
 *   **Versão do Minecraft:** 1.20.5+ até 26.3+
 *   **Versão do Java:** Java 21 ou superior (Java 25 recomendado para Paper 26.1+)
 
